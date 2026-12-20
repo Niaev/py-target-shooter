@@ -83,3 +83,15 @@ class ScreenTests(CanvasTest):
         self.assertEqual(self.screen.get_at((200, 200)), pg.Color('#CE2791'))
         self.assertEqual(self.screen.get_at((208, 200)), pg.Color('#182336'))
         self.assertEqual(self.screen.get_at((210, 210)), pg.Color('#899496'))
+
+    def test_target_time_bar_shrinks_and_turns_red(self):
+        target = SuperSmallTarget((200, 200))
+        self.game.run.targets = [target]
+        target.remaining = 1500
+        self.draw('playing')
+        self.assertEqual(self.screen.get_at((183, 218)), pg.Color('#182336'))
+        self.assertEqual(self.screen.get_at((210, 218)), pg.Color('#919c9c'))
+        target.remaining = 500
+        self.draw('playing')
+        self.assertEqual(self.screen.get_at((183, 218)), pg.Color('#e33943'))
+        self.assertEqual(self.screen.get_at((190, 218)), pg.Color('#919c9c'))

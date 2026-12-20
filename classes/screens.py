@@ -135,4 +135,9 @@ class Screens:
                 pg.draw.rect(s, '#899496', r.move(4, 4))
                 s.blit(target.image, r)
                 pg.draw.rect(s, INK, r, 1)
+                fraction = target.remaining / target.lifetime
+                bar = pg.Rect(0, r.bottom + 8, max(36, r.w), 6)
+                bar.centerx = r.centerx
+                pg.draw.rect(s, '#919c9c', bar)
+                box(s, RED if fraction < .25 else INK, bar.x, bar.y, math.ceil(bar.w * fraction), 6)
             return
