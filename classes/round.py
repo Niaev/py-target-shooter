@@ -29,7 +29,7 @@ class Round:
 
     @property
     def score(self):
-        return self.points
+        return 0 if self.outcome == 'bust' else self.points
 
     def refill(self):
         # Wait until the frame has handled all clicks before replacing targets.
@@ -54,6 +54,8 @@ class Round:
 
     def miss(self):
         self.misses += 1
+        if self.misses == self.limit:
+            self.outcome = 'bust'
 
     def shoot(self, pos):
         if self.outcome or not FIELD.collidepoint(pos):

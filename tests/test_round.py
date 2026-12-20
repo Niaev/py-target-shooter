@@ -31,10 +31,11 @@ class RoundTests(unittest.TestCase):
         self.assertEqual(run.misses, 0)
         target = SuperSmallTarget((320, 180))
         run.targets = [target]
-        run.shoot(target.rect.midright)
-        self.assertEqual(run.misses, 1)
         self.assertIs(run.shoot(target.rect.topleft), target)
         self.assertEqual(run.score, 50)
+        run.targets = [target]
+        self.assertIsNone(run.shoot(target.rect.midright))
+        self.assertEqual(run.misses, 1)
 
     def test_target_moves_away_from_last_hit(self):
         run = Round('normal', Random(14))
@@ -54,3 +55,14 @@ class RoundTests(unittest.TestCase):
             self.assertTrue(all(FIELD.contains(target.rect.inflate(0, 28)) for target in run.targets))
             run.shoot(run.targets[0].center)
             run.refill()
+
+    def test_normal_miss_loses_points(self):
+        run = Round('normal')
+        run.targets = [SuperSmallTarget((100, 100))]
+        run.shoot((100, 100))
+        self.assertEqual(run.score, 50)
+        self.assertIsNone(run.shoot((599, 599)))
+        self.assertEqual((run.outcome, run.points, run.score), ('bust', 50, 0))
+        self.assertIsNone(run.shoot((599, 599)))
+        run.refill()
+        self.assertEqual((run.misses, run.elapsed, run.targets), (1, 0, []))
