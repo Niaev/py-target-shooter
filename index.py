@@ -147,6 +147,9 @@ class Game:
             self.logo_hits.add(index)
             self.play((1, 5)[index])
             self.logo_timer = 4000
+            if len(self.logo_hits) == 2:
+                self.unlock({'secret'})
+                self.logo_timer = 900
             return
         elif key in ('sound', 'effects'):
             setattr(self.profile, key, not getattr(self.profile, key))
