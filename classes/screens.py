@@ -122,7 +122,7 @@ class Screens:
         stripes(s, 227, 569, 10, SLATE)
 
     def modes(self, game):
-        self.header('CHOOSE MODE')
+        self.header('CHOOSE MODE', badges=True)
         s = self.canvas
         for i, (mode, symbol, rule, risk) in enumerate((
             ('normal', 'clock', 'Survive 60 seconds', 'One miss wipes your score'),
@@ -186,6 +186,22 @@ class Screens:
                       'BUST' if bust else row['score'], row['hits'], clock(row['elapsed']))
             for x, value in zip((116, 254, 374, 492), values):
                 text(s, value, x, y, 32, DARK_RED if bust else INK, width=112)
+        self.control('badges', f"BADGES  {len(self.profile.badges)}/{len(BADGES)}",
+                     (111, 498, 378, 56), symbol='star')
+
+    def badges(self, game):
+        self.header('BADGES')
+        s = self.canvas
+        for i, (key, (title, rule)) in enumerate(BADGES.items()):
+            y = 102 + 79 * i
+            unlocked = key in self.profile.badges
+            panel(s, pg.Rect(36, y, 528, 66), PAPER if unlocked else '#dce1db')
+            box(s, INK, 50, y + 12, 44, 42)
+            icon(s, 'star' if unlocked else 'lock', 72, y + 32, YELLOW if unlocked else PAPER)
+            if key == 'secret' and not unlocked:
+                title, rule = '???', 'Look closely at the title'
+            text(s, title.upper(), 114, y + 21, 34, DARK_RED if unlocked else INK, 'left')
+            text(s, rule, 114, y + 45, 30, MUTED, 'left')
 
     def results(self, game):
         run = game.run

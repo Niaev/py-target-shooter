@@ -142,3 +142,18 @@ class ScreenTests(CanvasTest):
         self.assertNotIn('logo0', actions)
         self.assertIn('logo1', actions)
         self.assertNotEqual(self.screen.get_at(pos), pg.Color('#e33943'))
+
+    def test_only_the_visible_controls_are_clickable(self):
+        for page, actions in (
+            ('home', {'logo0', 'logo1', 'modes', 'records', 'options', 'credits', 'sound', 'quit'}),
+            ('modes', {'back', 'badges', 'normal', 'endless'}),
+            ('options', {'back', 'sound', 'effects', 'fullscreen'}),
+            ('credits', {'back'}),
+            ('records', {'back', 'tab_normal', 'tab_endless', 'tab_recent', 'badges'}),
+            ('badges', {'back'}),
+            ('ready', {'pause'}),
+            ('playing', {'pause'}),
+            ('paused', {'pause', 'resume', 'retry', 'home'}),
+        ):
+            with self.subTest(page=page):
+                self.assertEqual(self.draw(page), actions)

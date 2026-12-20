@@ -24,6 +24,7 @@ class Game:
         self.running = True
         self.run = None
         self.tab = 'normal'
+        self.badge_parent = 'records'
         self.logo_hits = set()
         self.logo_timer = 0
         self.intro = 0
@@ -117,6 +118,8 @@ class Game:
             self.show('paused')
         elif self.page == 'paused':
             self.countdown()
+        elif self.page == 'badges':
+            self.show(self.badge_parent)
         else:
             self.show('home')
 
@@ -133,6 +136,9 @@ class Game:
             self.back()
         elif key == 'quit':
             self.running = False
+        elif key == 'badges':
+            self.badge_parent = self.page
+            self.show('badges')
         elif key.startswith('tab_'):
             self.tab = key[4:]
         elif key.startswith('logo'):
