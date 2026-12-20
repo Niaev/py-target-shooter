@@ -51,6 +51,8 @@ class GameTests(CanvasTest):
                 self.assertEqual(self.game.page, 'modes')
                 self.assertEqual(set(self.game.view.actions), {'back', 'normal', 'endless'})
                 self.click(mode)
+                self.assertEqual(self.game.page, 'ready')
+                self.frame(1500)
                 self.assertEqual((self.game.page, self.game.run.mode, len(self.game.run.targets)),
                                  ('playing', mode, 2))
                 self.click(self.game.run.targets[0].center)
@@ -58,6 +60,7 @@ class GameTests(CanvasTest):
 
     def test_crosshair_replaces_the_system_cursor_only_on_the_wall(self):
         self.game.start('normal')
+        self.frame(1500)
         self.game.draw((300, 300))
         self.assertFalse(pg.mouse.get_visible())
         self.assertEqual(self.game.canvas.get_at((300, 300)), pg.Color('#182336'))
@@ -66,6 +69,7 @@ class GameTests(CanvasTest):
 
     def test_pause_button_freezes_the_run_until_resume(self):
         self.game.start('endless')
+        self.frame(1500)
         self.frame(150)
         run = self.game.run
         left = [target.remaining for target in run.targets]
@@ -74,17 +78,18 @@ class GameTests(CanvasTest):
         self.frame(1000)
         self.assertEqual((run.elapsed, [target.remaining for target in run.targets]), (150, left))
         self.click('resume')
-        self.assertIn(self.game.page, ('ready', 'playing'))
+        self.assertEqual(self.game.page, 'ready')
 
     def test_paused_round_can_be_restarted_or_abandoned(self):
         self.game.start('normal')
+        self.frame(1500)
         self.frame(150)
         old = self.game.run
         self.click('pause')
         self.click('retry')
         self.assertIsNot(self.game.run, old)
         self.assertEqual(self.game.run.elapsed, 0)
-        self.frame()
+        self.frame(1500)
         self.click('pause')
         self.click('home')
         self.assertEqual(self.game.page, 'home')
@@ -92,9 +97,27 @@ class GameTests(CanvasTest):
 
     def test_focus_loss_pauses_play(self):
         self.game.start('endless')
-        if self.game.page == 'ready':
-            self.frame(1500)
+        self.frame(1500)
         self.frame(150, [pg.event.Event(pg.WINDOWFOCUSLOST)])
         self.assertEqual(self.game.page, 'paused')
         self.frame(1000)
         self.assertEqual(self.game.run.elapsed, 150)
+
+    def test_last_countdown_click_cannot_spoil_a_new_run(self):
+        self.click('modes')
+        self.click('normal')
+        self.click((5, 100), 1500)
+        self.assertEqual(self.game.page, 'playing')
+        self.assertEqual(self.game.run.misses, 0)
+
+    def test_escape_pauses_a_countdown_and_resumes_with_a_fresh_one(self):
+        self.click('modes')
+        self.click('normal')
+        self.frame(600)
+        self.press(pg.K_ESCAPE)
+        self.assertEqual(self.game.page, 'paused')
+        self.frame(8000)
+        self.press(pg.K_ESCAPE)
+        self.assertEqual((self.game.page, self.game.ready), ('ready', 1500))
+        self.frame(1500)
+        self.assertEqual((self.game.page, self.game.run.elapsed), ('playing', 0))

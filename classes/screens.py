@@ -47,7 +47,7 @@ class Screens:
         self.profile = game.profile
         s = self.canvas
         s.blit(self.wall, (0, 0))
-        if game.page in ('playing', 'paused'):
+        if game.page in ('playing', 'ready', 'paused'):
             self.playfield(game)
         else:
             getattr(self, game.page)(game)
@@ -156,3 +156,7 @@ class Screens:
             self.control('resume', 'RESUME', (124, 253, 352, 62), True, 'play')
             self.control('retry', 'RESTART', (124, 340, 352, 56))
             self.control('home', 'MAIN MENU', (124, 420, 352, 56))
+        else:
+            panel(s, pg.Rect(102, 231, 396, 186))
+            text(s, run.mode.upper(), 300, 277, 40)
+            text(s, math.ceil(game.ready / 500), 300, 352, 144, DARK_RED)

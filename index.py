@@ -32,10 +32,18 @@ class Game:
     def start(self, mode):
         self.run = Round(mode)
         self.reason = ''
-        self.show('playing')
+        self.countdown()
+
+    def countdown(self):
+        self.show('ready')
+        self.ready = 1500
 
     def advance(self, dt):
-        if self.page == 'playing':
+        if self.page == 'ready':
+            self.ready -= dt
+            if self.ready <= 0:
+                self.show('playing')
+        elif self.page == 'playing':
             for target in self.run.advance(dt):
                 self.reason = 'Target expired'
             if self.run.outcome:
@@ -44,10 +52,10 @@ class Game:
     def back(self):
         if self.page == 'home':
             self.running = False
-        elif self.page == 'playing':
+        elif self.page in ('playing', 'ready'):
             self.show('paused')
         elif self.page == 'paused':
-            self.show('playing')
+            self.countdown()
         else:
             self.show('home')
 
@@ -57,7 +65,7 @@ class Game:
         elif key == 'retry':
             self.start(self.run.mode)
         elif key == 'resume':
-            self.show('playing')
+            self.countdown()
         elif key == 'pause':
             self.show('paused')
         elif key == 'back':
@@ -83,7 +91,7 @@ class Game:
     def handle(self, event, viewport):
         if event.type == pg.QUIT:
             self.running = False
-        elif event.type == pg.WINDOWFOCUSLOST and self.page == 'playing':
+        elif event.type == pg.WINDOWFOCUSLOST and self.page in ('playing', 'ready'):
             self.show('paused')
         elif event.type == pg.KEYDOWN:
             if event.key == pg.K_ESCAPE:
