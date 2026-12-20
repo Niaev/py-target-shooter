@@ -24,6 +24,7 @@ class Game:
         self.running = True
         self.run = None
         self.tab = 'normal'
+        self.intro = 0
         self.feedback = Feedback()
         self.reason = ''
         if self.profile.fullscreen:
@@ -67,6 +68,7 @@ class Game:
         self.show('results')
 
     def advance(self, dt):
+        self.intro += dt
         if self.page == 'ready':
             before = (self.ready - 1) // 500
             self.ready -= dt

@@ -248,3 +248,9 @@ class GameTests(CanvasTest):
         self.assertEqual([event[2] for event in self.game.feedback.events], [target.points, 0])
         self.frame(510)
         self.assertEqual(self.game.feedback.events, [])
+
+    def test_title_animation_keeps_start_clickable(self):
+        self.frame(420)
+        self.assertEqual(self.game.canvas.get_at((304, 230)), pg.Color('#182336'))
+        self.click('modes')
+        self.assertEqual(self.game.page, 'modes')

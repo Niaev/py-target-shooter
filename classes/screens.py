@@ -82,6 +82,18 @@ class Screens:
         for x, y, w in ((383, 104, 80), (383, 120, 116), (383, 136, 56)):
             box(s, RED, x, y, w, 8)
         box(s, RED, 132, 66, 8, 8)
+        if self.profile.effects and game.intro < 1200:
+            # Move the crosshair over both O's while the menu is already active.
+            t = game.intro
+            if t < 420:
+                offset = round(360 * (1 - t / 420) ** 2)
+                pos = (304 - offset, 230 + offset)
+            elif t < 850:
+                pos = (304 + max(0, min(48, (t - 560) // 3)), 230)
+            else:
+                offset = round(360 * ((t - 850) / 350) ** 2)
+                pos = (352 + offset, 230 + offset)
+            crosshair(s, pos)
         self.control('modes', 'START', (120, 292, 360, 68), True, 'play', 56)
         self.control('records', 'RECORDS', (120, 378, 360, 56), symbol='cup')
         self.control('options', 'OPTIONS', (120, 452, 172, 54), size=36)
