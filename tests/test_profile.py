@@ -90,3 +90,18 @@ class ProfileTests(unittest.TestCase):
             self.assertEqual(profile.recent[0]['outcome'], 'bust')
             self.assertEqual(profile.boards['normal'], [])
             self.assertEqual(parent.read_text(), 'existing file')
+
+    def test_preferences_and_badges_from_disk(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / 'profile.json'
+            path.write_text(json.dumps({
+                'sound': False, 'effects': False, 'fullscreen': True,
+                'badges': ['first', 'secret', 'unknown', 'first'],
+            }))
+            profile = Profile(path)
+            self.assertFalse(profile.sound)
+            self.assertFalse(profile.effects)
+            self.assertTrue(profile.fullscreen)
+            self.assertEqual(profile.badges, {'first', 'secret'})
+            profile.save()
+            self.assertEqual(json.loads(path.read_text())['badges'], ['first', 'secret'])

@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 # Project Imports
-from classes.round import MODES
+from classes.round import BADGES, MODES
 
 
 def valid_result(row):
@@ -22,6 +22,7 @@ class Profile:
         self.path = path or Path.home() / '.py-target-shooter' / 'profile.json'
         self.sound = self.effects = True
         self.fullscreen = False
+        self.badges = set()
         self.recent = []
         self.boards = {mode: [] for mode in MODES}
         self.warning = ''
@@ -38,6 +39,9 @@ class Profile:
         self.sound = data.get('sound') is not False
         self.effects = data.get('effects') is not False
         self.fullscreen = data.get('fullscreen') is True
+        badges = data.get('badges')
+        if isinstance(badges, list):
+            self.badges = {key for key in BADGES if key in badges}
         for key in (*MODES, 'recent'):
             rows = data.get(key)
             if isinstance(rows, list):
@@ -51,7 +55,8 @@ class Profile:
         if self.warning:
             return
         data = dict(self.boards, recent=self.recent, sound=self.sound,
-                    effects=self.effects, fullscreen=self.fullscreen)
+                    effects=self.effects, fullscreen=self.fullscreen,
+                    badges=sorted(self.badges))
         temp = None
         try:
             self.path.parent.mkdir(parents=True, exist_ok=True)
