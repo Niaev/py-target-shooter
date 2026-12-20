@@ -136,6 +136,7 @@ class RoundTests(unittest.TestCase):
             self.assertEqual(new.lifetime, new.seconds * max(4, 10 - count // 10) * 100)
             run.advance(90)
             run.shoot(old.center)
+        self.assertEqual(run.badges, {'first', 'set', 'streak', 'fifty'})
 
     def test_first_badge_requires_a_hit(self):
         run = Round('endless')
@@ -178,3 +179,15 @@ class RoundTests(unittest.TestCase):
         run.targets = [SuperSmallTarget((100, 100))]
         run.shoot((100, 100))
         self.assertIn('streak', run.badges)
+
+    def test_marathon_unlocks_on_the_fiftieth_endless_hit(self):
+        for mode in ('normal', 'endless'):
+            with self.subTest(mode=mode):
+                run = Round(mode)
+                for _ in range(49):
+                    run.targets = [SuperSmallTarget((100, 100))]
+                    run.shoot((100, 100))
+                self.assertNotIn('fifty', run.badges)
+                run.targets = [SuperSmallTarget((100, 100))]
+                run.shoot((100, 100))
+                self.assertEqual('fifty' in run.badges, mode == 'endless')

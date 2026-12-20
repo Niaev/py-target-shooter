@@ -87,6 +87,8 @@ class Round:
                     self.badges.add('set')
                 if self.streak == 25:
                     self.badges.add('streak')
+                if self.mode == 'endless' and self.hits == 50:
+                    self.badges.add('fifty')
                 return target
         self.miss()
         return None
