@@ -19,3 +19,23 @@ def synth(notes, rate, channels):
             for _ in range(channels):
                 samples.append(value)
     return pg.mixer.Sound(buffer=samples)
+
+
+def sounds():
+    audio = pg.mixer.get_init()
+    # The samples from synth are signed 16-bit values.
+    if not audio or audio[1] != -16:
+        return {}
+    rate, _, channels = audio
+    cues = {
+        'tap': [(490, .055)],
+        'ready': [(350, .09)],
+        'go': [(720, .18)],
+        'miss': [(147, .105), (98, .16)],
+        'clear': [(523, .11), (659, .11), (784, .11), (1046, .36)],
+        'over': [(330, .14), (247, .14), (165, .32)],
+        'badge': [(988, .08), (1319, .18)],
+    }
+    for points, pitch in zip((1, 5, 20, 50), (440, 587, 784, 988)):
+        cues[points] = [(pitch, .045), (pitch * 1.5, .11)]
+    return {name: synth(notes, rate, channels) for name, notes in cues.items()}
