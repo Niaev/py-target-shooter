@@ -51,6 +51,13 @@ class Screens:
             self.playfield(game)
         else:
             getattr(self, game.page)(game)
+        if game.page != 'playing' and game.page != 'ready':
+            if game.toast and game.page == 'home':
+                box(s, INK, 148, 552, 304, 46)
+                text(s, 'Badge!  ' + game.toast, 300, 577, 32, YELLOW, width=288)
+            elif game.toast and game.page in ('results', 'paused'):
+                box(s, INK, 0, 554, 600, 46)
+                text(s, 'Badge!  ' + game.toast, 300, 577, 32, YELLOW, width=540)
         if game.page == 'playing' and FIELD.collidepoint(mouse):
             crosshair(s, mouse)
 
@@ -213,7 +220,11 @@ class Screens:
         box(s, INK, 0, 0, 600, 80)
         for x, label in ((80, 'TIME'), (423, 'MISSES')):
             text(s, label, x, 20, 32, '#bdc9d3')
-        text(s, 'SCORE', 246, 20, 32, '#bdc9d3')
+        if game.toast and game.page == 'playing':
+            icon(s, 'star', 166, 20, YELLOW, 2)
+            text(s, game.toast.upper(), 255, 20, 30, YELLOW, width=146)
+        else:
+            text(s, 'SCORE', 246, 20, 32, '#bdc9d3')
         # Round up in Normal so the timer only shows zero when time is up.
         text(s, clock(time + 999 if normal else time), 80, 51, 44,
              YELLOW if normal and time <= 10000 else PAPER, width=148)

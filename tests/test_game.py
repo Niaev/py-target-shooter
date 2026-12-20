@@ -234,7 +234,7 @@ class GameTests(CanvasTest):
         target = self.game.run.targets[0]
         with patch.object(self.game, 'play') as play:
             self.click(target.center)
-            play.assert_called_once_with(target.points)
+            self.assertEqual([call.args[0] for call in play.call_args_list], [target.points, 'badge'])
         with patch.object(self.game, 'play') as play:
             self.click((0, 90))
             play.assert_called_once_with('miss')
@@ -262,3 +262,24 @@ class GameTests(CanvasTest):
         self.assertNotIn('logo0', self.game.view.actions)
         self.frame(1)
         self.assertIn('logo0', self.game.view.actions)
+
+    def test_restart_from_pause_leaves_no_score(self):
+        self.click('modes')
+        self.click('endless')
+        self.frame(1500)
+        self.click(self.game.run.targets[0].center)
+        self.click('pause')
+        self.click('retry')
+        self.assertEqual((self.game.page, self.game.run.mode, self.game.run.hits), ('ready', 'endless', 0))
+        saved = Profile(self.path)
+        self.assertEqual(saved.recent, [])
+        self.assertEqual(saved.badges, {'first'})
+
+    def test_first_hit_persists_the_badge_and_shows_a_timed_toast(self):
+        self.game.start('normal')
+        self.frame(1500)
+        self.click(self.game.run.targets[0].center)
+        self.assertEqual(Profile(self.path).badges, {'first'})
+        self.assertEqual(self.game.toast, 'First pop')
+        self.frame(2300)
+        self.assertEqual(self.game.toast, '')

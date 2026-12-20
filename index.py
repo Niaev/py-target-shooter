@@ -27,6 +27,8 @@ class Game:
         self.logo_hits = set()
         self.logo_timer = 0
         self.intro = 0
+        self.toast = ''
+        self.toast_timer = 0
         self.feedback = Feedback()
         self.reason = ''
         if self.profile.fullscreen:
@@ -55,6 +57,7 @@ class Game:
     def start(self, mode):
         self.run = Round(mode)
         self.reason = ''
+        self.toast = ''
         self.feedback = Feedback()
         self.countdown()
 
@@ -62,6 +65,16 @@ class Game:
         self.show('ready')
         self.ready = 1500
         self.play('ready')
+
+    def unlock(self, badges):
+        earned = badges - self.profile.badges
+        if earned:
+            self.profile.badges.update(earned)
+            self.profile.save()
+            names = [title for key, (title, _) in BADGES.items() if key in earned]
+            self.toast = ' + '.join(names)
+            self.toast_timer = 2300
+            self.play('badge')
 
     def finish(self):
         self.new_best = self.run.score > self.profile.best(self.run.mode)
@@ -75,6 +88,10 @@ class Game:
             self.logo_timer -= dt
             if self.logo_timer <= 0:
                 self.logo_hits.clear()
+        if self.toast:
+            self.toast_timer -= dt
+            if self.toast_timer <= 0:
+                self.toast = ''
         if self.page == 'ready':
             before = (self.ready - 1) // 500
             self.ready -= dt
@@ -90,6 +107,7 @@ class Game:
                 self.feedback.add(target.center, None, self.profile.effects)
                 self.play('miss')
             if self.run.outcome:
+                self.unlock(self.run.badges)
                 self.finish()
 
     def back(self):
@@ -143,6 +161,7 @@ class Game:
             self.feedback.add(pos, target, self.profile.effects)
             if target:
                 self.play(target.points)
+                self.unlock(self.run.badges)
             else:
                 self.reason = 'Off target'
                 self.play('miss')
