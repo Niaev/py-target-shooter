@@ -135,3 +135,11 @@ class RoundTests(unittest.TestCase):
             self.assertEqual(new.lifetime, new.seconds * max(4, 10 - count // 10) * 100)
             run.advance(90)
             run.shoot(old.center)
+
+    def test_first_badge_requires_a_hit(self):
+        run = Round('endless')
+        run.shoot((599, 599))
+        self.assertEqual(run.badges, set())
+        target = run.targets[0]
+        run.shoot(target.center)
+        self.assertEqual(run.badges, {'first'})

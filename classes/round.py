@@ -10,6 +10,14 @@ from classes.targets import TYPES
 FIELD = pg.Rect(0, 80, 600, 520)
 DURATION = 60_000
 MODES = ('normal', 'endless')
+BADGES = {
+    'first': ('First pop', 'Hit your first target'),
+    'set': ('Full set', 'Hit all four sizes in one run'),
+    'streak': ('Steady hand', 'Hit 25 in a row'),
+    'clear': ('Clean minute', 'Finish Normal without a miss'),
+    'fifty': ('Marathon', 'Hit 50 in Endless'),
+    'secret': ('Double take', 'Hit both targets in the title'),
+}
 
 
 class Round:
@@ -22,6 +30,7 @@ class Round:
         self.rng = rng or random.Random()
         self.limit = 1 if mode == 'normal' else 3
         self.elapsed = self.points = self.hits = self.misses = 0
+        self.badges = set()
         self.targets = []
         self.last_center = None
         self.outcome = None
@@ -69,6 +78,7 @@ class Round:
                 self.last_center = target.center
                 self.points += target.points
                 self.hits += 1
+                self.badges.add('first')
                 return target
         self.miss()
         return None
