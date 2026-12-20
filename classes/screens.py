@@ -110,6 +110,23 @@ class Screens:
     def playfield(self, game):
         s = self.canvas
         run = game.run
+        normal = run.mode == 'normal'
+        time = DURATION - run.elapsed if normal else run.elapsed
+        box(s, INK, 0, 0, 600, 80)
+        for x, label in ((80, 'TIME'), (423, 'MISSES')):
+            text(s, label, x, 20, 32, '#bdc9d3')
+        text(s, 'SCORE', 246, 20, 32, '#bdc9d3')
+        # Round up in Normal so the timer only shows zero when time is up.
+        text(s, clock(time + 999 if normal else time), 80, 51, 44,
+             YELLOW if normal and time <= 10000 else PAPER, width=148)
+        text(s, run.points, 246, 51, 52, PAPER, width=156)
+        for i in range(run.limit):
+            x = 423 + (2*i - run.limit + 1) * 16
+            pg.draw.rect(s, RED if i < run.misses else '#a8b5c5', (x - 11, 40, 22, 22), 3)
+            if i < run.misses:
+                for d in range(-2, 3):
+                    for sign in (-1, 1):
+                        box(s, RED, x + d*2 - 2, 49 + sign*d*2, 4, 4)
         if game.page == 'playing':
             for target in run.targets:
                 r = target.rect

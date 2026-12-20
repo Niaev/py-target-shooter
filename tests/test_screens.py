@@ -4,6 +4,7 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
+from unittest.mock import patch
 
 # PyGame Imports
 import pygame as pg
@@ -41,3 +42,27 @@ class ScreenTests(CanvasTest):
         self.assertEqual(logo.get_at((0, 0)).a, 0)
         self.assertTrue(pg.mask.from_surface(logo).count())
         self.assertIn('quit', self.draw('home'))
+
+    def test_clock_formats_whole_seconds(self):
+        self.assertEqual(clock(999), '00:00')
+        self.assertEqual(clock(61_999), '01:01')
+        self.assertEqual(clock(600_000), '10:00')
+
+    def test_hud_reports_each_modes_clock_score_and_misses(self):
+        self.game.run.mode = 'normal'
+        self.game.run.elapsed = 59_001
+        self.game.run.points = 20
+        self.game.run.misses = 1
+        with patch('classes.screens.text') as draw_text:
+            self.draw('playing')
+        values = [call.args[1] for call in draw_text.call_args_list]
+        self.assertEqual(values, ['TIME', 'MISSES', 'SCORE', '00:01', 20])
+        self.assertEqual(self.screen.get_at((423, 40)), pg.Color('#e33943'))
+        self.game.run.mode = 'endless'
+        self.game.run.limit = 3
+        with patch('classes.screens.text') as draw_text:
+            self.draw('playing')
+        values = [call.args[1] for call in draw_text.call_args_list]
+        self.assertIn('00:59', values)
+        self.assertEqual(self.screen.get_at((391, 40)), pg.Color('#e33943'))
+        self.assertEqual(self.screen.get_at((455, 40)), pg.Color('#a8b5c5'))
