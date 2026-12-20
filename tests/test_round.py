@@ -66,3 +66,11 @@ class RoundTests(unittest.TestCase):
         self.assertIsNone(run.shoot((599, 599)))
         run.refill()
         self.assertEqual((run.misses, run.elapsed, run.targets), (1, 0, []))
+
+    def test_earliest_expiration_counts_as_a_miss(self):
+        run = Round('normal')
+        first, second = run.targets
+        first.remaining, second.remaining = 300, 100
+        self.assertEqual(run.advance(500), [second])
+        self.assertEqual((run.outcome, run.elapsed, run.misses), ('bust', 100, 1))
+        self.assertEqual(run.advance(10_000), [])

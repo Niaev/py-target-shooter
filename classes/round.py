@@ -69,3 +69,23 @@ class Round:
                 return target
         self.miss()
         return None
+
+    def advance(self, dt):
+        if self.outcome:
+            return []
+        # Check the earliest target first if more than one expires in this frame.
+        expired = []
+        for target in sorted(self.targets, key=lambda t: t.remaining):
+            if target.remaining > dt:
+                break
+            expired.append(target)
+            self.last_center = target.center
+            self.targets.remove(target)
+            self.miss()
+            if self.outcome:
+                self.elapsed += target.remaining
+                return expired
+        self.elapsed += dt
+        for target in self.targets:
+            target.remaining -= dt
+        return expired
