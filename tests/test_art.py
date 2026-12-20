@@ -4,7 +4,7 @@
 import pygame as pg
 
 # Project Imports
-from classes.art import text, wall
+from classes.art import icon, text, wall
 from pygame_test import CanvasTest
 
 
@@ -24,3 +24,10 @@ class ArtTests(CanvasTest):
         self.assertEqual(surface.get_at((20, 20)), pg.Color('#7e898b'))
         self.assertEqual(surface.get_at((150, 250)), pg.Color('#aeb7b5'))
         self.assertEqual(pg.image.tobytes(surface, 'RGB'), pg.image.tobytes(wall(), 'RGB'))
+
+    def test_pause_icon_has_a_gap(self):
+        surface = pg.Surface((100, 100))
+        icon(surface, 'pause', 10, 10, 'white', 2)
+        self.assertEqual(surface.get_at((5, 4)), pg.Color('white'))
+        self.assertEqual(surface.get_at((9, 4)), pg.Color('black'))
+        self.assertEqual(surface.get_at((13, 4)), pg.Color('white'))
