@@ -1,197 +1,64 @@
-# General imports
-from datetime import datetime
+# General Imports
+from time import monotonic
 
-# PyGame imports
+# PyGame Imports
 import pygame as pg
 
-# Project Imports
-from classes.base_drawings import GroupedDrawings, Drawing
 
-class Target(GroupedDrawings):
-    """Target to shoot!
-    
-    Arguments:
-    center {tuple} -- Position that defines the initial center of the 
-                      sprite
-    layers {int} -- Number of stripe layers of the target drawing
-    size {tuple} -- Defines the size of the target 
-    color {list} -- Contains two strings with the color codes
-    seconds {int} -- Number of seconds target needs to be up
+class Target(pg.sprite.Sprite):
+    """Square target that can be drawn as a PyGame sprite."""
 
-    Instance Variables:
-    start {datetime} -- Date and time of the startup of the object
-    image {pg.Surface} -- PyGame Surface
-    rect {pg.Rect} -- PyGame rectangle
-    seconds {int} -- Number of seconds target needs to be up
-    """
+    def __init__(self, center, layers, size, colors, seconds):
+        super().__init__()
+        self.center = center
+        self.size = size
+        self.color = colors[0]
+        self.image = pg.Surface(size)
+        self.rect = self.image.get_rect(center=center)
+        # Draw the rings on one surface so the outer square is the hitbox.
+        for i in range(layers):
+            inset = i * size[0] // layers
+            pg.draw.rect(self.image, colors[i % 2], self.image.get_rect().inflate(-inset, -inset))
 
-    def __init__(self, center:tuple, layers: int, size:tuple, colors:list, seconds:int):
-        self.start = datetime.now()
         self.seconds = seconds
+        self.start = monotonic()
+        self.lifetime = seconds * 1000
+        self.remaining = self.lifetime
 
-        x = center[0]
-        y = center[1]
+    def time_over(self):
+        """Check if the target time is over in the standalone tests."""
+        return monotonic() - self.start >= self.seconds
 
-        # Layer thickness is the difference between subsequent layers
-        # When divided by 2 it gives us the width of the layer stripe!
-        layer_thickness = size[0] / layers
+    def collide(self, obj):
+        return self.rect.colliderect(obj.rect)
 
-        # For every layer, draw it
-        sprites = []
-        old_size = ()
-        curr_size = size
-        for layer in range(layers):
-            # Getting the color
-            color_idx = layer % 2
-            color = colors[color_idx]
-
-            if layer == 0:
-                # First layer is always the same size as the whole
-                # Target
-                offset_x = size[0]/2
-                offset_y = size[1]/2
-                old_size = size
-            else:
-                # Other layers have its sizes and positions defined by
-                # The difference between the previous layer size and
-                # Layer thickness!
-                curr_x = old_size[0] - layer_thickness
-                curr_y = old_size[1] - layer_thickness
-                curr_size = (curr_x, curr_y)
-                offset_x = curr_size[0]/2
-                offset_y = curr_size[1]/2
-                old_size = curr_size
-
-            # Draw the layer with the given position, size and color
-            sprite = Drawing(curr_size, (x-offset_x, y-offset_y), color=color)
-            sprites.append(sprite)
-
-        # Transform everything on a single object
-        super().__init__(sprites)
-
-    def time_over(self) -> bool:
-        """Check if target time is over"""
-
-        # Current time
-        now = datetime.now()
-        # Difference between start and current time
-        diff = now - self.start
-
-        # Return if the time is over
-        if self.seconds <= diff.seconds:
-            return True
-        return False
-    
-    def collide(self, obj: 'pg.Surface') -> bool:
-        """Verify if given object collides with target"""
-
-        co = self.rect.colliderect(obj.rect)
-        return bool(co)
 
 class BigTarget(Target):
-    """Bigger, default target!
-    
-    Arguments:
-    center {tuple} -- Position that defines the initial center of the 
-                      sprite
-    
-    Instance Variables:
-    center {tuple} -- Same as the argument
-    size {tuple} -- Size of the target and also its hit box
-    points {int} -- Amount of points earned from hitting it
-    """
+    points = 1
 
-    def __init__(self, center:tuple):
-        self.center = center
-        self.size = (60, 60)
+    def __init__(self, center):
+        super().__init__(center, 5, (60, 60), ('#AD0B39', 'white'), 10)
 
-        super().__init__(
-            self.center, 
-            5, 
-            self.size,
-            ['#AD0B39', 'white'],
-            10
-        )
-
-        self.points = 1
 
 class MediumTarget(Target):
-    """Medium target!
-    
-    Arguments:
-    center {tuple} -- Position that defines the initial center of the 
-                      sprite
-    
-    Instance Variables:
-    center {tuple} -- Same as the argument
-    size {tuple} -- Size of the target and also its hit box
-    points {int} -- Amount of points earned from hitting it
-    """
+    points = 5
 
-    def __init__(self, center:tuple):
-        self.center = center
-        self.size = (50, 50)
+    def __init__(self, center):
+        super().__init__(center, 5, (50, 50), ('#10396A', 'white'), 7)
 
-        super().__init__(
-            self.center, 
-            5, 
-            self.size,
-            ['#10396A', 'white'],
-            7
-        )
-
-        self.points = 5
 
 class SmallTarget(Target):
-    """Small target!
-    
-    Arguments:
-    center {tuple} -- Position that defines the initial center of the 
-                      sprite
-    
-    Instance Variables:
-    center {tuple} -- Same as the argument
-    size {tuple} -- Size of the target and also its hit box
-    points {int} -- Amount of points earned from hitting it
-    """
+    points = 20
 
-    def __init__(self, center:tuple):
-        self.center = center
-        self.size = (36, 36)
+    def __init__(self, center):
+        super().__init__(center, 3, (36, 36), ('#F7B226', 'white'), 5)
 
-        super().__init__(
-            self.center, 
-            3, 
-            self.size,
-            ['#F7B226', 'white'],
-            5
-        )
-
-        self.points = 20
 
 class SuperSmallTarget(Target):
-    """Super small target! The hardest one!
-    
-    Arguments:
-    center {tuple} -- Position that defines the initial center of the 
-                      sprite
-    
-    Instance Variables:
-    center {tuple} -- Same as the argument
-    size {tuple} -- Size of the target and also its hit box
-    points {int} -- Amount of points earned from hitting it
-    """
+    points = 50
 
-    def __init__(self, center:tuple):
-        self.center = center
-        self.size = (18, 18)
+    def __init__(self, center):
+        super().__init__(center, 3, (18, 18), ('#CE2791', 'white'), 3)
 
-        super().__init__(
-            self.center, 
-            3, 
-            self.size,
-            ['#CE2791', 'white'],
-            3
-        )
 
-        self.points = 50
+TYPES = (BigTarget, MediumTarget, SmallTarget, SuperSmallTarget)
