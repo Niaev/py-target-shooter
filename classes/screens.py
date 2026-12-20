@@ -118,13 +118,14 @@ class Screens:
     def options(self, game):
         self.header('OPTIONS')
         for i, (key, value) in enumerate((('sound', self.profile.sound),
-                                          ('effects', self.profile.effects))):
+                                          ('effects', self.profile.effects),
+                                          ('fullscreen', self.profile.fullscreen))):
             y = 142 + i * 100
             self.control(key, '', (74, y, 452, 72))
             text(self.canvas, key.upper(), 102, y + 34, 40, PAPER, 'left')
             text(self.canvas, 'ON' if value else 'OFF', 494, y + 34, 40,
                  YELLOW if value else PAPER, 'right')
-        text(self.canvas, 'M  Sound', 300, 480, 32)
+        text(self.canvas, 'F11  Fullscreen     M  Sound', 300, 480, 32)
         text(self.canvas, 'ESC  Pause or go back', 300, 517, 32)
 
     def records(self, game):

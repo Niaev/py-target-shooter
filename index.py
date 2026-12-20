@@ -24,6 +24,19 @@ class Game:
         self.run = None
         self.tab = 'normal'
         self.reason = ''
+        if self.profile.fullscreen:
+            self.set_fullscreen(True)
+
+    def set_fullscreen(self, enabled):
+        try:
+            if enabled:
+                pg.display.set_mode((0, 0), pg.FULLSCREEN)
+            else:
+                pg.display.set_mode(SIZE)
+        except pg.error:
+            pg.display.set_mode(SIZE)
+            enabled = False
+        self.profile.fullscreen = enabled
 
     def show(self, page):
         self.page = page
@@ -83,6 +96,9 @@ class Game:
         elif key in ('sound', 'effects'):
             setattr(self.profile, key, not getattr(self.profile, key))
             self.profile.save()
+        elif key == 'fullscreen':
+            self.set_fullscreen(not self.profile.fullscreen)
+            self.profile.save()
         else:
             self.show(key)
 
@@ -109,9 +125,11 @@ class Game:
                 self.back()
             elif event.key == pg.K_m:
                 self.action('sound')
+            elif event.key == pg.K_F11:
+                self.action('fullscreen')
         elif event.type == pg.MOUSEBUTTONDOWN and event.button == 1:
             if viewport.collidepoint(event.pos):
-                self.click(event.pos)
+                self.click(logical_pos(event.pos, viewport))
 
     def draw(self, mouse):
         if self.page == 'playing':
@@ -130,6 +148,13 @@ class Game:
             self.run.refill()
 
 
+def logical_pos(pos, viewport):
+    """Convert a window position to the 600 by 600 game screen."""
+
+    return ((pos[0] - viewport.x) * 600 // viewport.w,
+            (pos[1] - viewport.y) * 600 // viewport.h)
+
+
 def main():
     pg.mixer.pre_init(44100, -16, 1, 512)
     pg.init()
@@ -142,8 +167,15 @@ def main():
         viewport = pg.Rect((0, 0), SIZE)
         while game.running:
             game.step(timer.tick(60), pg.event.get(), viewport)
-            game.draw(pg.mouse.get_pos())
-            pg.display.get_surface().blit(game.canvas, viewport)
+            screen = pg.display.get_surface()
+            # Keep the game square even if the fullscreen display is wider.
+            viewport = game.canvas.get_rect().fit(screen.get_rect())
+            game.draw(logical_pos(pg.mouse.get_pos(), viewport))
+            if screen.get_size() == SIZE:
+                screen.blit(game.canvas, viewport)
+            else:
+                screen.fill(INK)
+                pg.transform.scale(game.canvas, viewport.size, screen.subsurface(viewport))
             pg.display.flip()
     finally:
         lettering.cache_clear()

@@ -12,7 +12,7 @@ import pygame as pg
 # Project Imports
 from classes.profile import Profile
 from classes.round import Round
-from index import Game, SIZE
+from index import Game, SIZE, logical_pos
 from pygame_test import CanvasTest
 
 
@@ -198,3 +198,25 @@ class GameTests(CanvasTest):
         self.assertFalse(saved.effects)
         self.click('back')
         self.assertEqual(self.game.page, 'home')
+
+    def test_scaled_clicks(self):
+        viewport = pg.Rect(420, 0, 1080, 1080)
+        self.assertEqual(logical_pos((960, 540), viewport), (300, 300))
+        self.assertEqual(logical_pos((1499, 1079), viewport), (599, 599))
+        self.frame(events=[pg.event.Event(pg.MOUSEBUTTONDOWN, button=3, pos=(300, 305))])
+        self.assertEqual(self.game.page, 'home')
+
+    def test_fullscreen_preference_and_return_to_window(self):
+        self.click('options')
+        self.click('fullscreen')
+        self.assertTrue(Profile(self.path).fullscreen)
+        self.frame(events=[pg.event.Event(pg.KEYDOWN, key=pg.K_F11)])
+        self.assertFalse(Profile(self.path).fullscreen)
+        self.assertEqual(pg.display.get_surface().get_size(), SIZE)
+
+    def test_letterbox_click_does_not_reach_the_game(self):
+        viewport = pg.Rect(420, 0, 1080, 1080)
+        self.game.step(0, [pg.event.Event(pg.MOUSEBUTTONDOWN, button=1, pos=(419, 560))], viewport)
+        self.assertEqual(self.game.page, 'home')
+        self.game.step(0, [pg.event.Event(pg.MOUSEBUTTONDOWN, button=1, pos=(960, 560))], viewport)
+        self.assertEqual(self.game.page, 'modes')
