@@ -212,6 +212,7 @@ class Screens:
         if normal:
             box(s, RED, 0, 76, 600 * time // DURATION, 4)
         if game.page == 'playing':
+            game.feedback.draw(s)
             for target in run.targets:
                 r = target.rect
                 age = target.lifetime - target.remaining

@@ -238,3 +238,13 @@ class GameTests(CanvasTest):
         with patch.object(self.game, 'play') as play:
             self.click((0, 90))
             play.assert_called_once_with('miss')
+
+    def test_shots_feed_the_playfield_popups(self):
+        self.game.start('endless')
+        self.frame(1500)
+        target = self.game.run.targets[0]
+        self.click(target.center)
+        self.click((0, 90))
+        self.assertEqual([event[2] for event in self.game.feedback.events], [target.points, 0])
+        self.frame(510)
+        self.assertEqual(self.game.feedback.events, [])

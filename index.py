@@ -24,6 +24,7 @@ class Game:
         self.running = True
         self.run = None
         self.tab = 'normal'
+        self.feedback = Feedback()
         self.reason = ''
         if self.profile.fullscreen:
             self.set_fullscreen(True)
@@ -51,6 +52,7 @@ class Game:
     def start(self, mode):
         self.run = Round(mode)
         self.reason = ''
+        self.feedback = Feedback()
         self.countdown()
 
     def countdown(self):
@@ -74,8 +76,10 @@ class Game:
             elif (self.ready - 1) // 500 != before:
                 self.play('ready')
         elif self.page == 'playing':
+            self.feedback.advance(dt)
             for target in self.run.advance(dt):
                 self.reason = 'Target expired'
+                self.feedback.add(target.center, None, self.profile.effects)
                 self.play('miss')
             if self.run.outcome:
                 self.finish()
@@ -121,6 +125,7 @@ class Game:
     def click(self, pos):
         if self.page == 'playing' and FIELD.collidepoint(pos):
             target = self.run.shoot(pos)
+            self.feedback.add(pos, target, self.profile.effects)
             if target:
                 self.play(target.points)
             else:
