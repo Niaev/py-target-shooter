@@ -254,3 +254,11 @@ class GameTests(CanvasTest):
         self.assertEqual(self.game.canvas.get_at((304, 230)), pg.Color('#182336'))
         self.click('modes')
         self.assertEqual(self.game.page, 'modes')
+
+    def test_title_target_resets_after_four_seconds(self):
+        self.click('logo0')
+        self.assertNotIn('logo0', self.game.view.actions)
+        self.frame(3999)
+        self.assertNotIn('logo0', self.game.view.actions)
+        self.frame(1)
+        self.assertIn('logo0', self.game.view.actions)

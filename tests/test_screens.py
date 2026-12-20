@@ -128,3 +128,17 @@ class ScreenTests(CanvasTest):
                 self.game.run.mode = mode
                 self.game.run.outcome = outcome
                 self.assertEqual(self.draw('results'), {'back', 'retry', 'modes', 'home'})
+
+    def test_title_draws_a_logo_and_hides_a_shot_target(self):
+        logo = title_art()
+        self.assertEqual(logo.get_size(), (404, 222))
+        self.assertEqual(logo.get_at((0, 0)).a, 0)
+        self.assertTrue(pg.mask.from_surface(logo).count())
+        self.draw('home', (303, 232))
+        pos = self.view.actions['logo0'].center
+        self.assertEqual(self.screen.get_at(pos), pg.Color('#e33943'))
+        self.game.logo_hits.add(0)
+        actions = self.draw('home')
+        self.assertNotIn('logo0', actions)
+        self.assertIn('logo1', actions)
+        self.assertNotEqual(self.screen.get_at(pos), pg.Color('#e33943'))

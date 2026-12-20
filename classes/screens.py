@@ -75,10 +75,15 @@ class Screens:
         s.blit(self.logo, (100, 34))
         for i, color in enumerate((RED, BLUE)):
             rect = pg.Rect(284 + i * 48, 210, 40, 40)
+            if i in game.logo_hits:
+                continue
+            self.actions[f"logo{i}"] = rect
             pg.draw.rect(s, '#97a2a2', rect.move(4, 6))
             pg.draw.rect(s, color, rect)
             pg.draw.rect(s, PAPER, rect.inflate(-16, -16))
             pg.draw.rect(s, color, rect.inflate(-32, -32))
+            if rect.collidepoint(self.mouse):
+                pg.draw.rect(s, PAPER, rect.inflate(6, 6), 2)
         for x, y, w in ((383, 104, 80), (383, 120, 116), (383, 136, 56)):
             box(s, RED, x, y, w, 8)
         box(s, RED, 132, 66, 8, 8)

@@ -24,6 +24,8 @@ class Game:
         self.running = True
         self.run = None
         self.tab = 'normal'
+        self.logo_hits = set()
+        self.logo_timer = 0
         self.intro = 0
         self.feedback = Feedback()
         self.reason = ''
@@ -69,6 +71,10 @@ class Game:
 
     def advance(self, dt):
         self.intro += dt
+        if self.logo_hits:
+            self.logo_timer -= dt
+            if self.logo_timer <= 0:
+                self.logo_hits.clear()
         if self.page == 'ready':
             before = (self.ready - 1) // 500
             self.ready -= dt
@@ -111,6 +117,13 @@ class Game:
             self.running = False
         elif key.startswith('tab_'):
             self.tab = key[4:]
+        elif key.startswith('logo'):
+            index = int(key[-1])
+            self.intro = 1500
+            self.logo_hits.add(index)
+            self.play((1, 5)[index])
+            self.logo_timer = 4000
+            return
         elif key in ('sound', 'effects'):
             setattr(self.profile, key, not getattr(self.profile, key))
             self.profile.save()
