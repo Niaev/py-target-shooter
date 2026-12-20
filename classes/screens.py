@@ -52,7 +52,11 @@ class Screens:
         else:
             getattr(self, game.page)(game)
         if game.page != 'playing' and game.page != 'ready':
-            if game.toast and game.page == 'home':
+            if self.profile.warning and game.page in ('home', 'options', 'records', 'results'):
+                y = 514 if game.page == 'home' else 565
+                box(s, DARK_RED, 0, y, 600, 35)
+                text(s, self.profile.warning, 300, y + 17, 32, PAPER)
+            elif game.toast and game.page == 'home':
                 box(s, INK, 148, 552, 304, 46)
                 text(s, 'Badge!  ' + game.toast, 300, 577, 32, YELLOW, width=288)
             elif game.toast and game.page in ('results', 'paused'):

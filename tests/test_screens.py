@@ -157,3 +157,8 @@ class ScreenTests(CanvasTest):
         ):
             with self.subTest(page=page):
                 self.assertEqual(self.draw(page), actions)
+
+    def test_profile_errors_are_visible_on_the_title_screen(self):
+        self.game.profile.warning = 'Save unreadable - session only'
+        self.draw('home')
+        self.assertEqual(self.screen.get_at((0, 526)), pg.Color('#a32237'))
