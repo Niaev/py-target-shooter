@@ -89,3 +89,12 @@ class GameTests(CanvasTest):
         self.click('home')
         self.assertEqual(self.game.page, 'home')
         self.assertEqual(Profile(self.path).recent, [])
+
+    def test_focus_loss_pauses_play(self):
+        self.game.start('endless')
+        if self.game.page == 'ready':
+            self.frame(1500)
+        self.frame(150, [pg.event.Event(pg.WINDOWFOCUSLOST)])
+        self.assertEqual(self.game.page, 'paused')
+        self.frame(1000)
+        self.assertEqual(self.game.run.elapsed, 150)

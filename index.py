@@ -83,6 +83,8 @@ class Game:
     def handle(self, event, viewport):
         if event.type == pg.QUIT:
             self.running = False
+        elif event.type == pg.WINDOWFOCUSLOST and self.page == 'playing':
+            self.show('paused')
         elif event.type == pg.KEYDOWN:
             if event.key == pg.K_ESCAPE:
                 self.back()
