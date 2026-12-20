@@ -47,7 +47,7 @@ class Screens:
         self.profile = game.profile
         s = self.canvas
         s.blit(self.wall, (0, 0))
-        if game.page in ('playing',):
+        if game.page in ('playing', 'paused'):
             self.playfield(game)
         else:
             getattr(self, game.page)(game)
@@ -129,6 +129,7 @@ class Screens:
                 for d in range(-2, 3):
                     for sign in (-1, 1):
                         box(s, RED, x + d*2 - 2, 49 + sign*d*2, 4, 4)
+        self.control('pause', '', (520, 13, 60, 48), symbol='pause')
         if normal:
             box(s, RED, 0, 76, 600 * time // DURATION, 4)
         if game.page == 'playing':
@@ -149,3 +150,9 @@ class Screens:
                 pg.draw.rect(s, '#919c9c', bar)
                 box(s, RED if fraction < .25 else INK, bar.x, bar.y, math.ceil(bar.w * fraction), 6)
             return
+        if game.page == 'paused':
+            panel(s, pg.Rect(75, 146, 450, 374))
+            text(s, 'PAUSED', 300, 204, 56)
+            self.control('resume', 'RESUME', (124, 253, 352, 62), True, 'play')
+            self.control('retry', 'RESTART', (124, 340, 352, 56))
+            self.control('home', 'MAIN MENU', (124, 420, 352, 56))

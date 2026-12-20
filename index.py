@@ -44,12 +44,22 @@ class Game:
     def back(self):
         if self.page == 'home':
             self.running = False
+        elif self.page == 'playing':
+            self.show('paused')
+        elif self.page == 'paused':
+            self.show('playing')
         else:
             self.show('home')
 
     def action(self, key):
         if key in MODES:
             self.start(key)
+        elif key == 'retry':
+            self.start(self.run.mode)
+        elif key == 'resume':
+            self.show('playing')
+        elif key == 'pause':
+            self.show('paused')
         elif key == 'back':
             self.back()
         elif key == 'quit':

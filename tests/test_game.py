@@ -63,3 +63,29 @@ class GameTests(CanvasTest):
         self.assertEqual(self.game.canvas.get_at((300, 300)), pg.Color('#182336'))
         self.game.draw((300, 20))
         self.assertTrue(pg.mouse.get_visible())
+
+    def test_pause_button_freezes_the_run_until_resume(self):
+        self.game.start('endless')
+        self.frame(150)
+        run = self.game.run
+        left = [target.remaining for target in run.targets]
+        self.click('pause')
+        self.assertEqual(self.game.page, 'paused')
+        self.frame(1000)
+        self.assertEqual((run.elapsed, [target.remaining for target in run.targets]), (150, left))
+        self.click('resume')
+        self.assertIn(self.game.page, ('ready', 'playing'))
+
+    def test_paused_round_can_be_restarted_or_abandoned(self):
+        self.game.start('normal')
+        self.frame(150)
+        old = self.game.run
+        self.click('pause')
+        self.click('retry')
+        self.assertIsNot(self.game.run, old)
+        self.assertEqual(self.game.run.elapsed, 0)
+        self.frame()
+        self.click('pause')
+        self.click('home')
+        self.assertEqual(self.game.page, 'home')
+        self.assertEqual(Profile(self.path).recent, [])
