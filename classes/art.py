@@ -41,10 +41,12 @@ def text(surface, value, x, y, size=32, color=INK, align='centerx', width=None):
 def box(surface, color, x, y, w, h):
     pg.draw.rect(surface, color, (x, y, w, h))
 
+
 def bolt(surface, x, y):
     box(surface, '#eef0e5', x - 5, y - 3, 10, 10)
     box(surface, '#98a29f', x - 5, y - 5, 10, 10)
     box(surface, '#7e898b', x - 3, y - 1, 6, 2)
+
 
 def wall():
     # Use the same concrete pattern each time the game starts.
@@ -71,10 +73,12 @@ def wall():
         box(surface, '#abb5b2', x - 4, y + 2, 4, 2)
     return surface
 
+
 def stripes(surface, x, y, count, color):
     for i in range(count):
         for row in range(4):
             box(surface, color, x + i * 16 - row * 2, y + row * 3, 9, 3)
+
 
 ICONS = {
     'play': ('1100000', '1111000', '1111110', '1111111', '1111110', '1111000', '1100000'),
@@ -89,6 +93,7 @@ ICONS = {
     'infinity': ('000000000', '011000110', '100101001', '100010001', '100101001', '011000110', '000000000'),
 }
 
+
 def icon(surface, name, x, y, color=PAPER, scale=3):
     rows = ICONS[name]
     x -= len(rows[0]) * scale // 2
@@ -98,10 +103,12 @@ def icon(surface, name, x, y, color=PAPER, scale=3):
             if bit == '1':
                 box(surface, color, x + i * scale, y + j * scale, scale, scale)
 
+
 def panel(surface, rect, color=PAPER):
     pg.draw.rect(surface, '#879293', rect.move(4, 6))
     pg.draw.rect(surface, INK, rect)
     pg.draw.rect(surface, color, rect.inflate(-8, -8))
+
 
 def button(surface, rect, label, hover=False, primary=False, symbol=None, size=40):
     x, y, w, h = rect
@@ -120,3 +127,13 @@ def button(surface, rect, label, hover=False, primary=False, symbol=None, size=4
     if label:
         text(surface, label, rect.centerx + (9 if symbol else 0), cy,
              size, PAPER, width=w - (78 if symbol else 20))
+
+
+def crosshair(surface, pos):
+    x, y = pos
+    for color, extra in ((PAPER, 2), (INK, 0)):
+        for direction in (-1, 1):
+            offset = 7 if direction > 0 else -19
+            box(surface, color, x + offset - extra, y - 2 - extra, 12 + extra*2, 4 + extra*2)
+            box(surface, color, x - 2 - extra, y + offset - extra, 4 + extra*2, 12 + extra*2)
+    box(surface, INK, x - 1, y - 1, 3, 3)

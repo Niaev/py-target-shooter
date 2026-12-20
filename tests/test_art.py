@@ -4,7 +4,7 @@
 import pygame as pg
 
 # Project Imports
-from classes.art import button, icon, text, wall
+from classes.art import button, crosshair, icon, text, wall
 from pygame_test import CanvasTest
 
 
@@ -41,3 +41,11 @@ class ArtTests(CanvasTest):
         button(surface, rect, '', hover=True, primary=True)
         self.assertEqual(surface.get_at((10, 8)), pg.Color('#182336'))
         self.assertEqual(surface.get_at((15, 18)), pg.Color('#fe5151'))
+
+    def test_crosshair_outline_and_center(self):
+        surface = pg.Surface((100, 100))
+        crosshair(surface, (50, 50))
+        self.assertEqual(surface.get_at((32, 50)), pg.Color('#182336'))
+        self.assertEqual(surface.get_at((55, 50)), pg.Color('#f9f6e7'))
+        self.assertEqual(surface.get_at((50, 50)), pg.Color('#182336'))
+        self.assertEqual(surface.get_at((50, 54)), pg.Color('black'))
