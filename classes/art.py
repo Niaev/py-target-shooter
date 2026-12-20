@@ -97,3 +97,26 @@ def icon(surface, name, x, y, color=PAPER, scale=3):
         for i, bit in enumerate(row):
             if bit == '1':
                 box(surface, color, x + i * scale, y + j * scale, scale, scale)
+
+def panel(surface, rect, color=PAPER):
+    pg.draw.rect(surface, '#879293', rect.move(4, 6))
+    pg.draw.rect(surface, INK, rect)
+    pg.draw.rect(surface, color, rect.inflate(-8, -8))
+
+def button(surface, rect, label, hover=False, primary=False, symbol=None, size=40):
+    x, y, w, h = rect
+    if hover:
+        y -= 2
+    face = (('#fe5151' if hover else RED) if primary else
+            ('#485c78' if hover else SLATE))
+    box(surface, '#879293', x + 4, rect.y + 6, w, h)
+    box(surface, INK, x, y, w, rect.bottom + 3 - y)
+    box(surface, DARK_RED if primary else '#243145', x + 4, y + 4, w - 8, h - 6)
+    box(surface, face, x + 4, y + 4, w - 8, h - 11)
+    box(surface, '#ff7972' if primary else '#667991', x + 4, y + 4, w - 8, 3)
+    cy = y + h // 2 - 1
+    if symbol:
+        icon(surface, symbol, x + 30, cy, YELLOW if symbol == 'cup' else PAPER)
+    if label:
+        text(surface, label, rect.centerx + (9 if symbol else 0), cy,
+             size, PAPER, width=w - (78 if symbol else 20))

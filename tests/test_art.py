@@ -4,7 +4,7 @@
 import pygame as pg
 
 # Project Imports
-from classes.art import icon, text, wall
+from classes.art import button, icon, text, wall
 from pygame_test import CanvasTest
 
 
@@ -31,3 +31,13 @@ class ArtTests(CanvasTest):
         self.assertEqual(surface.get_at((5, 4)), pg.Color('white'))
         self.assertEqual(surface.get_at((9, 4)), pg.Color('black'))
         self.assertEqual(surface.get_at((13, 4)), pg.Color('white'))
+
+    def test_hover_raises_and_brightens_a_button(self):
+        surface = pg.Surface((100, 100))
+        rect = pg.Rect(10, 10, 50, 24)
+        button(surface, rect, '', primary=True)
+        self.assertEqual(surface.get_at((10, 8)), pg.Color('black'))
+        self.assertEqual(surface.get_at((15, 18)), pg.Color('#e33943'))
+        button(surface, rect, '', hover=True, primary=True)
+        self.assertEqual(surface.get_at((10, 8)), pg.Color('#182336'))
+        self.assertEqual(surface.get_at((15, 18)), pg.Color('#fe5151'))
