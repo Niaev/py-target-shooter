@@ -132,6 +132,10 @@ class Screens:
         if game.page == 'playing':
             for target in run.targets:
                 r = target.rect
+                age = target.lifetime - target.remaining
+                if self.profile.effects and age < 150:
+                    gap = 6 + (150 - age) // 5
+                    pg.draw.rect(s, PAPER, r.inflate(gap, gap), 3)
                 pg.draw.rect(s, '#899496', r.move(4, 4))
                 s.blit(target.image, r)
                 pg.draw.rect(s, INK, r, 1)

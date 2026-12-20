@@ -95,3 +95,16 @@ class ScreenTests(CanvasTest):
         self.draw('playing')
         self.assertEqual(self.screen.get_at((183, 218)), pg.Color('#e33943'))
         self.assertEqual(self.screen.get_at((190, 218)), pg.Color('#919c9c'))
+
+    def test_target_entrance_outline_shrinks_then_disappears(self):
+        target = SuperSmallTarget((200, 200))
+        self.game.run.targets = [target]
+        self.draw('playing')
+        self.assertEqual(self.screen.get_at((174, 200)), pg.Color('#f9f6e7'))
+        target.remaining -= 100
+        self.draw('playing')
+        self.assertEqual(self.screen.get_at((183, 200)), pg.Color('#f9f6e7'))
+        self.assertNotEqual(self.screen.get_at((174, 200)), pg.Color('#f9f6e7'))
+        target.remaining -= 50
+        self.draw('playing')
+        self.assertNotEqual(self.screen.get_at((183, 200)), pg.Color('#f9f6e7'))
