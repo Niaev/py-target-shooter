@@ -30,6 +30,7 @@ class Round:
         self.rng = rng or random.Random()
         self.limit = 1 if mode == 'normal' else 3
         self.elapsed = self.points = self.hits = self.misses = 0
+        self.sizes = set()
         self.badges = set()
         self.targets = []
         self.last_center = None
@@ -78,7 +79,10 @@ class Round:
                 self.last_center = target.center
                 self.points += target.points
                 self.hits += 1
+                self.sizes.add(type(target))
                 self.badges.add('first')
+                if len(self.sizes) == len(TYPES):
+                    self.badges.add('set')
                 return target
         self.miss()
         return None

@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 # Project Imports
 from classes.round import DURATION, FIELD, Round
-from classes.targets import SuperSmallTarget
+from classes.targets import TYPES, SuperSmallTarget
 
 
 class RoundTests(unittest.TestCase):
@@ -143,3 +143,13 @@ class RoundTests(unittest.TestCase):
         target = run.targets[0]
         run.shoot(target.center)
         self.assertEqual(run.badges, {'first'})
+
+    def test_full_set_requires_one_of_each_size_in_the_same_run(self):
+        run = Round('normal')
+        for kind in (*TYPES[:-1], TYPES[0]):
+            run.targets = [kind((100, 100))]
+            run.shoot((100, 100))
+            self.assertEqual(run.badges, {'first'})
+        run.targets = [TYPES[-1]((100, 100))]
+        run.shoot((100, 100))
+        self.assertEqual(run.badges, {'first', 'set'})
