@@ -109,6 +109,31 @@ class Screens:
             s.blit(target.image, target.image.get_rect(center=(x, 500)))
             text(s, f"+{target.points}", x, 557, 36)
 
+    def results(self, game):
+        run = game.run
+        s = self.canvas
+        self.header({'bust': 'BUST!', 'clear': "TIME'S UP!", 'over': 'GAME OVER'}[run.outcome])
+        panel(s, pg.Rect(54, 114, 492, 272))
+        text(s, run.mode.upper(), 300, 148, 36, MUTED)
+        text(s, run.score, 300, 202, 112, INK, width=420)
+        if run.outcome == 'bust':
+            message = game.reason
+            if run.points:
+                message += f"  -{run.points} " + ('point' if run.points == 1 else 'points')
+        elif game.new_best:
+            message = 'NEW PERSONAL BEST!'
+        else:
+            message = 'Minute cleared!' if run.outcome == 'clear' else 'Three misses'
+        text(s, message, 300, 259, 36, DARK_RED, width=440)
+        box(s, '#bcc5bd', 80, 288, 440, 3)
+        for x, label, value in ((148, 'HITS', run.hits), (300, 'TIME', clock(run.elapsed)),
+                                (452, 'BEST', self.profile.best(run.mode))):
+            text(s, label, x, 317, 30, MUTED)
+            text(s, value, x, 352, 40, width=136)
+        self.control('retry', 'TRY AGAIN', (90, 412, 420, 60), True, 'play')
+        self.control('modes', 'MODES', (90, 490, 202, 54))
+        self.control('home', 'MENU', (308, 490, 202, 54))
+
     def playfield(self, game):
         s = self.canvas
         run = game.run

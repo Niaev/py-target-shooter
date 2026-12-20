@@ -38,6 +38,11 @@ class Game:
         self.show('ready')
         self.ready = 1500
 
+    def finish(self):
+        self.new_best = self.run.score > self.profile.best(self.run.mode)
+        self.profile.record(self.run)
+        self.show('results')
+
     def advance(self, dt):
         if self.page == 'ready':
             self.ready -= dt
@@ -47,7 +52,7 @@ class Game:
             for target in self.run.advance(dt):
                 self.reason = 'Target expired'
             if self.run.outcome:
-                self.show('home')
+                self.finish()
 
     def back(self):
         if self.page == 'home':
@@ -81,7 +86,7 @@ class Game:
             if not target:
                 self.reason = 'Off target'
             if self.run.outcome:
-                self.show('home')
+                self.finish()
             return
         for key, rect in self.view.actions.items():
             if rect.collidepoint(pos):

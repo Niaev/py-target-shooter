@@ -121,3 +121,44 @@ class GameTests(CanvasTest):
         self.assertEqual((self.game.page, self.game.ready), ('ready', 1500))
         self.frame(1500)
         self.assertEqual((self.game.page, self.game.run.elapsed), ('playing', 0))
+
+    def test_expiration_finishes_before_a_queued_click(self):
+        self.click('modes')
+        self.click('normal')
+        self.frame(1500)
+        target = self.game.run.targets[0]
+        target.remaining = 100
+        self.click(target.center, dt=100)
+        self.assertEqual((self.game.page, self.game.run.hits, self.game.run.elapsed), ('results', 0, 100))
+        self.assertEqual(self.game.reason, 'Target expired')
+
+    def test_two_queued_clicks_do_not_hit_a_replacement_target(self):
+        self.click('modes')
+        self.click('endless')
+        self.frame(1500)
+        pos = self.game.run.targets[0].center
+        events = [pg.event.Event(pg.MOUSEBUTTONDOWN, button=1, pos=pos) for _ in range(2)]
+        self.frame(events=events)
+        self.assertEqual((self.game.run.hits, self.game.run.misses, len(self.game.run.targets)), (1, 1, 2))
+
+    def test_menu_to_perfect_minute_and_bust(self):
+        self.click('modes')
+        self.click('normal')
+        self.frame(1500)
+        run = self.game.run
+        for _ in range(119):
+            self.click(run.targets[0].center, 500)
+        self.frame(500)
+        self.assertEqual(self.game.page, 'results')
+        self.assertEqual(run.outcome, 'clear')
+        self.assertEqual(run.hits, 119)
+        self.assertEqual(Profile(self.path).best('normal'), run.score)
+        self.click('retry')
+        self.frame(1500)
+        self.click(self.game.run.targets[0].center)
+        self.click((1, 90))
+        self.assertEqual(self.game.page, 'results')
+        self.assertEqual(self.game.run.score, 0)
+        saved = Profile(self.path)
+        self.assertEqual(saved.recent[0]['outcome'], 'bust')
+        self.assertEqual(len(saved.boards['normal']), 1)

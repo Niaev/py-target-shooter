@@ -121,3 +121,10 @@ class ScreenTests(CanvasTest):
         self.game.profile.effects = False
         self.draw('playing')
         self.assertEqual(self.screen.get_at((186, 200)), pg.Color('#e33943'))
+
+    def test_results_offer_retry_in_both_modes(self):
+        for mode, outcome in (('normal', 'clear'), ('normal', 'bust'), ('endless', 'over')):
+            with self.subTest(mode=mode, outcome=outcome):
+                self.game.run.mode = mode
+                self.game.run.outcome = outcome
+                self.assertEqual(self.draw('results'), {'back', 'retry', 'modes', 'home'})
