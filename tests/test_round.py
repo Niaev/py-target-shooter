@@ -84,12 +84,13 @@ class RoundTests(unittest.TestCase):
             self.assertEqual(run.outcome, result)
             self.assertEqual(run.elapsed, min(DURATION, DURATION - 100 + deadline))
 
-    def test_normal_clear_keeps_points(self):
+    def test_normal_clear_keeps_points_and_earns_badge(self):
         run = Round('normal')
         run.targets = [SuperSmallTarget((100, 100))]
         run.shoot((100, 100))
         run.advance(DURATION + 500)
         self.assertEqual((run.outcome, run.elapsed, run.score), ('clear', 60_000, 50))
+        self.assertEqual(run.badges, {'first', 'clear'})
 
     def test_expirations_in_one_frame(self):
         run = Round('endless')

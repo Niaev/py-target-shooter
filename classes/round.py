@@ -114,4 +114,5 @@ class Round:
             target.remaining -= step
         if step == left:
             self.outcome = 'clear'
+            self.badges.add('clear')
         return expired
