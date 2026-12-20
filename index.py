@@ -19,6 +19,7 @@ class Game:
         self.profile = profile
         self.canvas = pg.Surface(SIZE)
         self.view = Screens(self.canvas)
+        self.cues = sounds()
         self.page = 'home'
         self.running = True
         self.run = None
@@ -38,6 +39,10 @@ class Game:
             enabled = False
         self.profile.fullscreen = enabled
 
+    def play(self, cue):
+        if self.profile.sound and cue in self.cues:
+            self.cues[cue].play()
+
     def show(self, page):
         self.page = page
         self.view.actions.clear()
@@ -51,20 +56,27 @@ class Game:
     def countdown(self):
         self.show('ready')
         self.ready = 1500
+        self.play('ready')
 
     def finish(self):
         self.new_best = self.run.score > self.profile.best(self.run.mode)
         self.profile.record(self.run)
+        self.play('clear' if self.run.outcome == 'clear' else 'over')
         self.show('results')
 
     def advance(self, dt):
         if self.page == 'ready':
+            before = (self.ready - 1) // 500
             self.ready -= dt
             if self.ready <= 0:
                 self.show('playing')
+                self.play('go')
+            elif (self.ready - 1) // 500 != before:
+                self.play('ready')
         elif self.page == 'playing':
             for target in self.run.advance(dt):
                 self.reason = 'Target expired'
+                self.play('miss')
             if self.run.outcome:
                 self.finish()
 
@@ -96,17 +108,24 @@ class Game:
         elif key in ('sound', 'effects'):
             setattr(self.profile, key, not getattr(self.profile, key))
             self.profile.save()
+            if not self.profile.sound:
+                for cue in self.cues.values():
+                    cue.stop()
         elif key == 'fullscreen':
             self.set_fullscreen(not self.profile.fullscreen)
             self.profile.save()
         else:
             self.show(key)
+        self.play('tap')
 
     def click(self, pos):
         if self.page == 'playing' and FIELD.collidepoint(pos):
             target = self.run.shoot(pos)
-            if not target:
+            if target:
+                self.play(target.points)
+            else:
                 self.reason = 'Off target'
+                self.play('miss')
             if self.run.outcome:
                 self.finish()
             return

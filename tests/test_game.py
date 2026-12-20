@@ -227,3 +227,14 @@ class GameTests(CanvasTest):
         self.click('back')
         self.press(pg.K_ESCAPE)
         self.assertFalse(self.game.running)
+
+    def test_target_and_miss_play_their_own_cues(self):
+        self.game.start('endless')
+        self.frame(1500)
+        target = self.game.run.targets[0]
+        with patch.object(self.game, 'play') as play:
+            self.click(target.center)
+            play.assert_called_once_with(target.points)
+        with patch.object(self.game, 'play') as play:
+            self.click((0, 90))
+            play.assert_called_once_with('miss')
