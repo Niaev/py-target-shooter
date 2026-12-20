@@ -132,5 +132,7 @@ class Screens:
         if game.page == 'playing':
             for target in run.targets:
                 r = target.rect
+                pg.draw.rect(s, '#899496', r.move(4, 4))
                 s.blit(target.image, r)
+                pg.draw.rect(s, INK, r, 1)
             return

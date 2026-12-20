@@ -75,3 +75,11 @@ class ScreenTests(CanvasTest):
         self.game.run.mode = 'endless'
         self.draw('playing')
         self.assertEqual(self.screen.get_at((0, 77)), pg.Color('#182336'))
+
+    def test_targets_cast_a_shadow_on_the_wall(self):
+        target = SuperSmallTarget((200, 200))
+        self.game.run.targets = [target]
+        self.draw('playing')
+        self.assertEqual(self.screen.get_at((200, 200)), pg.Color('#CE2791'))
+        self.assertEqual(self.screen.get_at((208, 200)), pg.Color('#182336'))
+        self.assertEqual(self.screen.get_at((210, 210)), pg.Color('#899496'))
