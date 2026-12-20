@@ -90,3 +90,26 @@ class RoundTests(unittest.TestCase):
         run.shoot((100, 100))
         run.advance(DURATION + 500)
         self.assertEqual((run.outcome, run.elapsed, run.score), ('clear', 60_000, 50))
+
+    def test_expirations_in_one_frame(self):
+        run = Round('endless')
+        run.targets[0].remaining = run.targets[1].remaining = 200
+        self.assertEqual(len(run.advance(201)), 2)
+        self.assertEqual(run.misses, 2)
+        run.refill()
+        run.shoot(run.targets[0].center)
+        remaining = run.targets[0].remaining
+        run.advance(remaining + 100)
+        self.assertEqual(run.elapsed, 201 + remaining)
+        self.assertEqual(run.outcome, 'over')
+        self.assertGreater(run.score, 0)
+
+    def test_endless_banks_points_on_the_third_miss(self):
+        run = Round('endless')
+        run.targets = [SuperSmallTarget((200, 200))]
+        run.shoot((200, 200))
+        for _ in range(2):
+            run.shoot((599, 599))
+            self.assertIsNone(run.outcome)
+        run.shoot((599, 599))
+        self.assertEqual((run.outcome, run.score), ('over', 50))

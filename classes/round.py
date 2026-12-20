@@ -9,7 +9,7 @@ from classes.targets import TYPES
 
 FIELD = pg.Rect(0, 80, 600, 520)
 DURATION = 60_000
-MODES = ('normal',)
+MODES = ('normal', 'endless')
 
 
 class Round:
@@ -20,7 +20,7 @@ class Round:
             raise ValueError(mode)
         self.mode = mode
         self.rng = rng or random.Random()
-        self.limit = 1
+        self.limit = 1 if mode == 'normal' else 3
         self.elapsed = self.points = self.hits = self.misses = 0
         self.targets = []
         self.last_center = None
@@ -55,7 +55,7 @@ class Round:
     def miss(self):
         self.misses += 1
         if self.misses == self.limit:
-            self.outcome = 'bust'
+            self.outcome = 'bust' if self.mode == 'normal' else 'over'
 
     def shoot(self, pos):
         if self.outcome or not FIELD.collidepoint(pos):
