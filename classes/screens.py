@@ -137,6 +137,8 @@ class Screens:
                     gap = 6 + (150 - age) // 5
                     pg.draw.rect(s, PAPER, r.inflate(gap, gap), 3)
                 pg.draw.rect(s, '#899496', r.move(4, 4))
+                if target.remaining < 900 and (not self.profile.effects or target.remaining % 300 < 150):
+                    pg.draw.rect(s, RED, r.inflate(10, 10), 3)
                 s.blit(target.image, r)
                 pg.draw.rect(s, INK, r, 1)
                 fraction = target.remaining / target.lifetime

@@ -108,3 +108,16 @@ class ScreenTests(CanvasTest):
         target.remaining -= 50
         self.draw('playing')
         self.assertNotEqual(self.screen.get_at((183, 200)), pg.Color('#f9f6e7'))
+
+    def test_expiring_target_flashes_or_stays_red_with_effects_off(self):
+        target = SuperSmallTarget((200, 200))
+        self.game.run.targets = [target]
+        target.remaining = 650
+        self.draw('playing')
+        self.assertEqual(self.screen.get_at((186, 200)), pg.Color('#e33943'))
+        target.remaining = 800
+        self.draw('playing')
+        self.assertNotEqual(self.screen.get_at((186, 200)), pg.Color('#e33943'))
+        self.game.profile.effects = False
+        self.draw('playing')
+        self.assertEqual(self.screen.get_at((186, 200)), pg.Color('#e33943'))
