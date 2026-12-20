@@ -3,6 +3,7 @@
 # General Imports
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 import unittest
 
 # PyGame Imports
@@ -10,6 +11,7 @@ import pygame as pg
 
 # Project Imports
 from classes.profile import Profile
+from classes.round import Round
 from index import Game, SIZE
 from pygame_test import CanvasTest
 
@@ -162,3 +164,19 @@ class GameTests(CanvasTest):
         saved = Profile(self.path)
         self.assertEqual(saved.recent[0]['outcome'], 'bust')
         self.assertEqual(len(saved.boards['normal']), 1)
+
+    def test_records_tabs_show_rankings_and_recent_runs(self):
+        run = Round('endless')
+        run.hits, run.points, run.elapsed, run.outcome = 3, 90, 12_000, 'over'
+        self.game.profile.record(run)
+        self.click('records')
+        self.assertEqual(self.game.page, 'records')
+        self.click('tab_endless')
+        self.assertEqual(self.game.tab, 'endless')
+        with patch('classes.screens.text') as draw_text:
+            self.game.draw((0, 0))
+        self.assertIn(90, [call.args[1] for call in draw_text.call_args_list])
+        self.click('tab_recent')
+        self.assertEqual(self.game.tab, 'recent')
+        self.click('back')
+        self.assertEqual(self.game.page, 'home')

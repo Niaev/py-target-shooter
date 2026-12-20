@@ -83,6 +83,7 @@ class Screens:
             box(s, RED, x, y, w, 8)
         box(s, RED, 132, 66, 8, 8)
         self.control('modes', 'START', (120, 292, 360, 68), True, 'play', 56)
+        self.control('records', 'RECORDS', (120, 378, 360, 56), symbol='cup')
         box(s, INK, 0, 550, 600, 50)
         self.actions['quit'] = pg.Rect(456, 550, 144, 50)
         for action, label, x in (('quit', 'QUIT', 544),):
@@ -108,6 +109,29 @@ class Screens:
             x = 97 + 135 * i
             s.blit(target.image, target.image.get_rect(center=(x, 500)))
             text(s, f"+{target.points}", x, 557, 36)
+
+    def records(self, game):
+        self.header('RECORDS')
+        s = self.canvas
+        for i, key in enumerate(('normal', 'endless', 'recent')):
+            self.control('tab_' + key, key.upper(), (30 + 182*i, 107, 174, 50),
+                         game.tab == key, size=36)
+        recent = game.tab == 'recent'
+        board = self.profile.recent if recent else self.profile.boards[game.tab]
+        panel(s, pg.Rect(30, 186, 540, 288))
+        for x, label in zip((116, 254, 374, 492), ('MODE' if recent else 'RANK', 'SCORE', 'HITS', 'TIME')):
+            text(s, label, x, 216, 32, MUTED)
+        box(s, INK, 52, 237, 496, 3)
+        if not board:
+            text(s, 'No runs yet', 300, 329, 40)
+            text(s, 'Finish a round to post a score', 300, 371, 32, MUTED)
+        for i, row in enumerate(board):
+            y = 265 + 44 * i
+            bust = row['outcome'] == 'bust'
+            values = (row['mode'].upper() if recent else f"#{i+1}",
+                      'BUST' if bust else row['score'], row['hits'], clock(row['elapsed']))
+            for x, value in zip((116, 254, 374, 492), values):
+                text(s, value, x, y, 32, DARK_RED if bust else INK, width=112)
 
     def results(self, game):
         run = game.run

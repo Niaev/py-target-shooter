@@ -22,6 +22,7 @@ class Game:
         self.page = 'home'
         self.running = True
         self.run = None
+        self.tab = 'normal'
         self.reason = ''
 
     def show(self, page):
@@ -77,6 +78,8 @@ class Game:
             self.back()
         elif key == 'quit':
             self.running = False
+        elif key.startswith('tab_'):
+            self.tab = key[4:]
         else:
             self.show(key)
 
