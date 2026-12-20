@@ -1,134 +1,95 @@
-# My first attempt on making a real game with PyGame
-# It should be just a shooter like Duck Hunt but even more simple
-# Counting points and with a cronometer running on the corner
-# Just that
-# This code is based on multiple PyGame website tutorials and
-# Specially the Chimp one:
-# https://www.pygame.org/docs/tut/ChimpLineByLine.html
-
-# General Imports
-from random import randint
-
 # PyGame Imports
 import pygame as pg
 
 # Project Imports
-from classes.crosshair import CrossHair
-from classes.hud import Hud
-from classes.targets import BigTarget, MediumTarget, SmallTarget, SuperSmallTarget
-from classes.popups import CHPopUp, TPopUp
+from classes.art import ROOT, INK, font, lettering
+from classes.feedback import Feedback
+from classes.profile import Profile
+from classes.round import BADGES, FIELD, MODES, Round
+from classes.screens import Screens
+from classes.sound import sounds
 
-# Setup game
-pg.init()
-## Setting game screen to be 600x600 pixels
-size = width, height = 600, 600
-screen = pg.display.set_mode(size)
-pg.display.set_caption('Target Shooter: The Game')
-pg.display.set_icon(pg.image.load('data/imgs/icon.png'))
-clock = pg.time.Clock()
-run = True
+SIZE = (600, 600)
 
-# Set system cursor as transparent
-pg.mouse.set_cursor(
-    (8,8),
-    (0,0),
-    (0,0,0,0,0,0,0,0),
-    (0,0,0,0,0,0,0,0)
-)
 
-# Game Entities
-ch = CrossHair((0,0))
-hud = Hud()
+class Game:
+    """Handle input and move between the screens of the game."""
 
-# Initialization stuff
-hud_already_loaded = 0
+    def __init__(self, profile):
+        self.profile = profile
+        self.canvas = pg.Surface(SIZE)
+        self.view = Screens(self.canvas)
+        self.page = 'home'
+        self.running = True
+        self.run = None
+        self.reason = ''
 
-# Objects that variate to show up on the screen
-targets_on_screen = []
-popups = []
+    def show(self, page):
+        self.page = page
+        self.view.actions.clear()
 
-# Some configuration stuff idk
-screen_limits = [(30, width-30), (78, height-30)]
-rng_t = [1,1,1,1,2,2,2,3,3,4]
-targets_handler = {
-    '1': BigTarget,
-    '2': MediumTarget,
-    '3': SmallTarget,
-    '4': SuperSmallTarget
-}
+    def back(self):
+        if self.page == 'home':
+            self.running = False
+        else:
+            self.show('home')
 
-while run:
-    for event in pg.event.get():
+    def action(self, key):
+        if key == 'back':
+            self.back()
+        elif key == 'quit':
+            self.running = False
+        else:
+            self.show(key)
+
+    def click(self, pos):
+        for key, rect in self.view.actions.items():
+            if rect.collidepoint(pos):
+                self.action(key)
+                return
+
+    def handle(self, event, viewport):
         if event.type == pg.QUIT:
-            run = False
-        elif event.type == pg.MOUSEBUTTONDOWN:
-            # Check Mouse Button 1 click
-            mouse_presses = pg.mouse.get_pressed()
-            if mouse_presses[0]:
-                target = ch.shoot(targets_on_screen)
-                if target: # Check if a Target is shot
-                    # Update points and remove target from screen
-                    hud.update_score(screen, target.points)
-                    targets_on_screen.remove(target)
+            self.running = False
+        elif event.type == pg.KEYDOWN:
+            if event.key == pg.K_ESCAPE:
+                self.back()
+        elif event.type == pg.MOUSEBUTTONDOWN and event.button == 1:
+            if viewport.collidepoint(event.pos):
+                self.click(event.pos)
 
-                # Create new popup
-                popup = CHPopUp(ch, target)
-                popups.append(popup)
+    def draw(self, mouse):
+        self.view.draw(self, mouse)
 
-    # Filling the screen with up to 10 targets
-    if len(targets_on_screen) < 2:
-        rng = rng_t[randint(0, len(rng_t)-1)]
-        ChosenTarget = targets_handler[str(rng)]
+    def step(self, dt, events, viewport):
+        previous_page = self.page
+        for event in events:
+            # Ignore clicks that were queued for the previous screen.
+            if self.page != previous_page and event.type == pg.MOUSEBUTTONDOWN:
+                continue
+            self.handle(event, viewport)
 
-        # Make sure a new target won't collide with an existing target
-        perfect = False
-        while not perfect:
-            x = randint(*screen_limits[0])
-            y = randint(*screen_limits[1])
-            t = ChosenTarget((x, y))
 
-            collisions = 0
-            for target in targets_on_screen:
-                co = target.collide(t)
-                if co:
-                    collisions += 1
-            
-            if collisions == 0:
-                perfect = True
-        
-        # If it is ok, we have a new target
-        targets_on_screen.append(t)
+def main():
+    pg.mixer.pre_init(44100, -16, 1, 512)
+    pg.init()
+    try:
+        pg.display.set_caption('Py Target Shooter')
+        pg.display.set_icon(pg.image.load(ROOT / 'data/imgs/icon.png'))
+        pg.display.set_mode(SIZE)
+        timer = pg.time.Clock()
+        game = Game(Profile())
+        viewport = pg.Rect((0, 0), SIZE)
+        while game.running:
+            game.step(timer.tick(60), pg.event.get(), viewport)
+            game.draw(pg.mouse.get_pos())
+            pg.display.get_surface().blit(game.canvas, viewport)
+            pg.display.flip()
+    finally:
+        lettering.cache_clear()
+        font.cache_clear()
+        pg.quit()
 
-    # Check if any target time on screen is over
-    for target in targets_on_screen:
-        if target.time_over():
-            # Create new popup
-            popup = TPopUp(target)
-            popups.append(popup)
-            # Remove target
-            targets_on_screen.remove(target)
 
-    # Initiate screen
-    screen.fill('grey')
-    # Show Hud
-    if not hud_already_loaded:
-        hud.draw(screen)
-
-    # Check and draw all popups
-    for popup in popups:
-        r = popup.draw(screen)
-        if not r:
-            popups.remove(popup)
-
-    # Load crosshair and targets
-    ss = pg.sprite.RenderPlain((*targets_on_screen, ch))
-    ss.update()
-    ss.draw(screen)
-
-    # Update hud time counter
-    hud.update_time(screen)
-
-    pg.display.flip()
-    clock.tick(60)
-
-pg.quit()
+if __name__ == '__main__':
+    main()
