@@ -4,7 +4,7 @@
 import pygame as pg
 
 # Project Imports
-from classes.art import text
+from classes.art import text, wall
 from pygame_test import CanvasTest
 
 
@@ -16,3 +16,11 @@ class ArtTests(CanvasTest):
         bounds = pg.mask.from_threshold(surface, 'white', (1, 1, 1, 255)).get_bounding_rects()
         self.assertTrue(bounds)
         self.assertTrue(all(60 <= rect.left < rect.right <= 80 for rect in bounds))
+
+    def test_wall_draws_a_seam_and_bolt(self):
+        surface = wall()
+        self.assertEqual(surface.get_size(), (600, 600))
+        self.assertEqual(surface.get_at((0, 0)), pg.Color('#aeb7b5'))
+        self.assertEqual(surface.get_at((20, 20)), pg.Color('#7e898b'))
+        self.assertEqual(surface.get_at((150, 250)), pg.Color('#aeb7b5'))
+        self.assertEqual(pg.image.tobytes(surface, 'RGB'), pg.image.tobytes(wall(), 'RGB'))
