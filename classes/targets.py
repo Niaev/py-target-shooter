@@ -1,5 +1,5 @@
 # General Imports
-from datetime import datetime
+from time import monotonic
 
 # PyGame Imports
 import pygame as pg
@@ -21,11 +21,13 @@ class Target(pg.sprite.Sprite):
             pg.draw.rect(self.image, colors[i % 2], self.image.get_rect().inflate(-inset, -inset))
 
         self.seconds = seconds
-        self.start = datetime.now()
+        self.start = monotonic()
+        self.lifetime = seconds * 1000
+        self.remaining = self.lifetime
 
     def time_over(self):
         """Check if the target time is over in the standalone tests."""
-        return (datetime.now() - self.start).seconds >= self.seconds
+        return monotonic() - self.start >= self.seconds
 
     def collide(self, obj):
         return self.rect.colliderect(obj.rect)

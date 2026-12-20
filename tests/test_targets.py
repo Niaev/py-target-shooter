@@ -2,6 +2,7 @@
 
 # General Imports
 import unittest
+from unittest.mock import patch
 
 # PyGame Imports
 import pygame as pg
@@ -36,3 +37,13 @@ class TargetTests(unittest.TestCase):
         self.assertFalse(left.collide(right))
         right.rect.move_ip(-1, 0)
         self.assertTrue(left.collide(right))
+
+    def test_sprite_timer_for_standalone_tests(self):
+        with patch('classes.targets.monotonic', side_effect=(100, 102.999, 103)):
+            target = SuperSmallTarget((20, 20))
+            self.assertFalse(target.time_over())
+            self.assertTrue(target.time_over())
+
+    def test_new_target_starts_with_its_full_lifetime(self):
+        target = SuperSmallTarget((100, 100))
+        self.assertEqual((target.lifetime, target.remaining), (3000, 3000))
