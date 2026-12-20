@@ -1,0 +1,58 @@
+# General Imports
+import random
+
+# PyGame Imports
+import pygame as pg
+
+# Project Imports
+from classes.targets import TYPES
+
+FIELD = pg.Rect(0, 80, 600, 520)
+DURATION = 60_000
+MODES = ('normal',)
+
+
+class Round:
+    """Keep the targets, score, and timers for one run. Times are in milliseconds."""
+
+    def __init__(self, mode, rng=None):
+        if mode not in MODES:
+            raise ValueError(mode)
+        self.mode = mode
+        self.rng = rng or random.Random()
+        self.limit = 1
+        self.elapsed = self.points = self.hits = self.misses = 0
+        self.targets = []
+        self.outcome = None
+        self.refill()
+
+    @property
+    def score(self):
+        return self.points
+
+    def refill(self):
+        # Wait until the frame has handled all clicks before replacing targets.
+        while not self.outcome and len(self.targets) < 2:
+            kind = self.rng.choices(TYPES, weights=(4, 3, 2, 1))[0]
+            target = kind((0, 0))
+            center = (self.rng.randrange(30, 570), self.rng.randrange(110, 570))
+            target.rect.center = target.center = center
+            if any(other.rect.colliderect(target.rect) for other in self.targets):
+                continue
+            target.remaining = target.lifetime
+            self.targets.append(target)
+
+    def miss(self):
+        self.misses += 1
+
+    def shoot(self, pos):
+        if self.outcome or not FIELD.collidepoint(pos):
+            return None
+        for target in self.targets:
+            if target.rect.collidepoint(pos):
+                self.targets.remove(target)
+                self.points += target.points
+                self.hits += 1
+                return target
+        self.miss()
+        return None
