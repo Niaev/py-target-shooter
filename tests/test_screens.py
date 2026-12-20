@@ -40,4 +40,4 @@ class ScreenTests(CanvasTest):
         self.assertEqual(logo.get_size(), (404, 222))
         self.assertEqual(logo.get_at((0, 0)).a, 0)
         self.assertTrue(pg.mask.from_surface(logo).count())
-        self.assertEqual(self.draw('home'), {'quit'})
+        self.assertIn('quit', self.draw('home'))

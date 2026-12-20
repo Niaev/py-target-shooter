@@ -37,6 +37,7 @@ class Screens:
         self.canvas = surface
         self.wall = wall()
         self.logo = title_art()
+        self.samples = [kind((0, 0)) for kind in TYPES]
         self.actions = {}
 
     def draw(self, game, mouse):
@@ -46,13 +47,26 @@ class Screens:
         self.profile = game.profile
         s = self.canvas
         s.blit(self.wall, (0, 0))
-        getattr(self, game.page)(game)
-
+        if game.page in ('playing',):
+            self.playfield(game)
+        else:
+            getattr(self, game.page)(game)
 
     def control(self, action, label, rect, primary=False, symbol=None, size=40):
         rect = pg.Rect(rect)
         self.actions[action] = rect
         button(self.canvas, rect, label, rect.collidepoint(self.mouse), primary, symbol, size)
+
+    def header(self, title, badges=False):
+        s = self.canvas
+        box(s, INK, 0, 0, 600, 80)
+        box(s, RED, 0, 76, 600, 4)
+        self.control('back', '', (18, 12, 60, 48), symbol='back')
+        text(s, title, 300, 37, 48, PAPER)
+        if badges:
+            self.control('badges', '', (522, 12, 60, 48), symbol='star')
+        else:
+            stripes(s, 525, 31, 4, SLATE)
 
     def home(self, game):
         s = self.canvas
@@ -66,9 +80,38 @@ class Screens:
         for x, y, w in ((383, 104, 80), (383, 120, 116), (383, 136, 56)):
             box(s, RED, x, y, w, 8)
         box(s, RED, 132, 66, 8, 8)
+        self.control('modes', 'START', (120, 292, 360, 68), True, 'play', 56)
         box(s, INK, 0, 550, 600, 50)
         self.actions['quit'] = pg.Rect(456, 550, 144, 50)
         for action, label, x in (('quit', 'QUIT', 544),):
             color = YELLOW if self.actions[action].collidepoint(self.mouse) else PAPER
             text(s, label, x, 575, 32, color)
         stripes(s, 227, 569, 10, SLATE)
+
+    def modes(self, game):
+        self.header('CHOOSE MODE')
+        s = self.canvas
+        for i, (mode, symbol, rule, risk) in enumerate((
+            ('normal', 'clock', 'Survive 60 seconds', 'One miss wipes your score'),
+            ('endless', 'infinity', 'Third miss ends the run', 'Targets fade faster as you go'),
+        )):
+            y = 110 + 155 * i
+            self.control(mode, '', (46, y, 508, 132), i == 0)
+            icon(s, symbol, 99, y + 62, PAPER, 6)
+            text(s, mode.upper(), 150, y + 32, 44, PAPER, 'left')
+            text(s, rule, 150, y + 68, 32, PAPER, 'left')
+            text(s, risk, 150, y + 97, 30, PAPER, 'left', 386)
+        text(s, 'A stray click or a timeout counts as a miss', 300, 432, 32, width=560)
+        for i, target in enumerate(self.samples):
+            x = 97 + 135 * i
+            s.blit(target.image, target.image.get_rect(center=(x, 500)))
+            text(s, f"+{target.points}", x, 557, 36)
+
+    def playfield(self, game):
+        s = self.canvas
+        run = game.run
+        if game.page == 'playing':
+            for target in run.targets:
+                r = target.rect
+                s.blit(target.image, r)
+            return

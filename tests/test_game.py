@@ -41,3 +41,17 @@ class GameTests(CanvasTest):
         self.assertTrue(self.game.running)
         self.click('quit')
         self.assertFalse(self.game.running)
+
+    def test_start_opens_the_mode_picker_and_starts_either_run(self):
+        for mode in ('normal', 'endless'):
+            with self.subTest(mode=mode):
+                self.game.show('home')
+                self.frame()
+                self.click('modes')
+                self.assertEqual(self.game.page, 'modes')
+                self.assertEqual(set(self.game.view.actions), {'back', 'normal', 'endless'})
+                self.click(mode)
+                self.assertEqual((self.game.page, self.game.run.mode, len(self.game.run.targets)),
+                                 ('playing', mode, 2))
+                self.click(self.game.run.targets[0].center)
+                self.assertEqual(self.game.run.hits, 1)

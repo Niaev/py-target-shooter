@@ -28,6 +28,18 @@ class Game:
         self.page = page
         self.view.actions.clear()
 
+    def start(self, mode):
+        self.run = Round(mode)
+        self.reason = ''
+        self.show('playing')
+
+    def advance(self, dt):
+        if self.page == 'playing':
+            for target in self.run.advance(dt):
+                self.reason = 'Target expired'
+            if self.run.outcome:
+                self.show('home')
+
     def back(self):
         if self.page == 'home':
             self.running = False
@@ -35,7 +47,9 @@ class Game:
             self.show('home')
 
     def action(self, key):
-        if key == 'back':
+        if key in MODES:
+            self.start(key)
+        elif key == 'back':
             self.back()
         elif key == 'quit':
             self.running = False
@@ -43,6 +57,13 @@ class Game:
             self.show(key)
 
     def click(self, pos):
+        if self.page == 'playing' and FIELD.collidepoint(pos):
+            target = self.run.shoot(pos)
+            if not target:
+                self.reason = 'Off target'
+            if self.run.outcome:
+                self.show('home')
+            return
         for key, rect in self.view.actions.items():
             if rect.collidepoint(pos):
                 self.action(key)
@@ -63,11 +84,14 @@ class Game:
 
     def step(self, dt, events, viewport):
         previous_page = self.page
+        self.advance(dt)
         for event in events:
             # Ignore clicks that were queued for the previous screen.
             if self.page != previous_page and event.type == pg.MOUSEBUTTONDOWN:
                 continue
             self.handle(event, viewport)
+        if self.page == 'playing':
+            self.run.refill()
 
 
 def main():
