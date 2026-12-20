@@ -29,7 +29,7 @@ class Round:
         self.mode = mode
         self.rng = rng or random.Random()
         self.limit = 1 if mode == 'normal' else 3
-        self.elapsed = self.points = self.hits = self.misses = 0
+        self.elapsed = self.points = self.hits = self.streak = self.misses = 0
         self.sizes = set()
         self.badges = set()
         self.targets = []
@@ -66,6 +66,7 @@ class Round:
             self.targets.append(target)
 
     def miss(self):
+        self.streak = 0
         self.misses += 1
         if self.misses == self.limit:
             self.outcome = 'bust' if self.mode == 'normal' else 'over'
@@ -79,10 +80,13 @@ class Round:
                 self.last_center = target.center
                 self.points += target.points
                 self.hits += 1
+                self.streak += 1
                 self.sizes.add(type(target))
                 self.badges.add('first')
                 if len(self.sizes) == len(TYPES):
                     self.badges.add('set')
+                if self.streak == 25:
+                    self.badges.add('streak')
                 return target
         self.miss()
         return None

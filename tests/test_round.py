@@ -153,3 +153,27 @@ class RoundTests(unittest.TestCase):
         run.targets = [TYPES[-1]((100, 100))]
         run.shoot((100, 100))
         self.assertEqual(run.badges, {'first', 'set'})
+
+    def test_endless_miss_resets_streak_but_keeps_points(self):
+        run = Round('endless')
+        for _ in range(24):
+            run.targets = [SuperSmallTarget((100, 100))]
+            run.shoot((100, 100))
+        self.assertEqual(run.streak, 24)
+        run.shoot((599, 599))
+        self.assertEqual(run.streak, 0)
+        run.targets = [SuperSmallTarget((100, 100))]
+        run.shoot((100, 100))
+        self.assertEqual((run.hits, run.score, run.streak), (25, 1250, 1))
+        self.assertNotIn('streak', run.badges)
+        self.assertIsNone(run.outcome)
+
+    def test_steady_hand_unlocks_on_the_twenty_fifth_consecutive_hit(self):
+        run = Round('endless')
+        for _ in range(24):
+            run.targets = [SuperSmallTarget((100, 100))]
+            run.shoot((100, 100))
+        self.assertNotIn('streak', run.badges)
+        run.targets = [SuperSmallTarget((100, 100))]
+        run.shoot((100, 100))
+        self.assertIn('streak', run.badges)
