@@ -85,6 +85,7 @@ class Screens:
         self.control('modes', 'START', (120, 292, 360, 68), True, 'play', 56)
         self.control('records', 'RECORDS', (120, 378, 360, 56), symbol='cup')
         self.control('options', 'OPTIONS', (120, 452, 172, 54), size=36)
+        self.control('credits', 'CREDITS', (308, 452, 172, 54), size=36)
         box(s, INK, 0, 550, 600, 50)
         self.actions['sound'] = pg.Rect(0, 550, 165, 50)
         self.actions['quit'] = pg.Rect(456, 550, 144, 50)
@@ -127,6 +128,17 @@ class Screens:
                  YELLOW if value else PAPER, 'right')
         text(self.canvas, 'F11  Fullscreen     M  Sound', 300, 480, 32)
         text(self.canvas, 'ESC  Pause or go back', 300, 517, 32)
+
+    def credits(self, game):
+        self.header('CREDITS')
+        s = self.canvas
+        panel(s, pg.Rect(60, 130, 480, 380))
+        for i, (label, name) in enumerate((('ORIGINAL GAME', 'Tiago Andrade / Niaev'),
+                                           ('TYPEFACE', 'pixeldroid Console'),
+                                           ('BUILT WITH', 'Python + pygame-ce'))):
+            text(s, label, 300, 184 + i * 105, 32, DARK_RED)
+            text(s, name, 300, 224 + i * 105, 44)
+        text(s, 'Thanks for playing!', 300, 550, 32)
 
     def records(self, game):
         self.header('RECORDS')

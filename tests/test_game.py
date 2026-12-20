@@ -220,3 +220,10 @@ class GameTests(CanvasTest):
         self.assertEqual(self.game.page, 'home')
         self.game.step(0, [pg.event.Event(pg.MOUSEBUTTONDOWN, button=1, pos=(960, 560))], viewport)
         self.assertEqual(self.game.page, 'modes')
+
+    def test_credits_and_escape_to_quit(self):
+        self.click('credits')
+        self.assertEqual(self.game.page, 'credits')
+        self.click('back')
+        self.press(pg.K_ESCAPE)
+        self.assertFalse(self.game.running)
