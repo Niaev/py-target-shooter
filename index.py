@@ -27,6 +27,7 @@ class Game:
     def show(self, page):
         self.page = page
         self.view.actions.clear()
+        pg.mouse.set_visible(page != 'playing')
 
     def start(self, mode):
         self.run = Round(mode)
@@ -80,6 +81,8 @@ class Game:
                 self.click(event.pos)
 
     def draw(self, mouse):
+        if self.page == 'playing':
+            pg.mouse.set_visible(not FIELD.collidepoint(mouse))
         self.view.draw(self, mouse)
 
     def step(self, dt, events, viewport):

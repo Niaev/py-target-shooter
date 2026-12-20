@@ -55,3 +55,11 @@ class GameTests(CanvasTest):
                                  ('playing', mode, 2))
                 self.click(self.game.run.targets[0].center)
                 self.assertEqual(self.game.run.hits, 1)
+
+    def test_crosshair_replaces_the_system_cursor_only_on_the_wall(self):
+        self.game.start('normal')
+        self.game.draw((300, 300))
+        self.assertFalse(pg.mouse.get_visible())
+        self.assertEqual(self.game.canvas.get_at((300, 300)), pg.Color('#182336'))
+        self.game.draw((300, 20))
+        self.assertTrue(pg.mouse.get_visible())

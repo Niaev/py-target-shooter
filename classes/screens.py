@@ -51,6 +51,8 @@ class Screens:
             self.playfield(game)
         else:
             getattr(self, game.page)(game)
+        if game.page == 'playing' and FIELD.collidepoint(mouse):
+            crosshair(s, mouse)
 
     def control(self, action, label, rect, primary=False, symbol=None, size=40):
         rect = pg.Rect(rect)
