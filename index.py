@@ -80,6 +80,9 @@ class Game:
             self.running = False
         elif key.startswith('tab_'):
             self.tab = key[4:]
+        elif key in ('sound', 'effects'):
+            setattr(self.profile, key, not getattr(self.profile, key))
+            self.profile.save()
         else:
             self.show(key)
 
@@ -104,6 +107,8 @@ class Game:
         elif event.type == pg.KEYDOWN:
             if event.key == pg.K_ESCAPE:
                 self.back()
+            elif event.key == pg.K_m:
+                self.action('sound')
         elif event.type == pg.MOUSEBUTTONDOWN and event.button == 1:
             if viewport.collidepoint(event.pos):
                 self.click(event.pos)

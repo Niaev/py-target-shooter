@@ -84,11 +84,16 @@ class Screens:
         box(s, RED, 132, 66, 8, 8)
         self.control('modes', 'START', (120, 292, 360, 68), True, 'play', 56)
         self.control('records', 'RECORDS', (120, 378, 360, 56), symbol='cup')
+        self.control('options', 'OPTIONS', (120, 452, 172, 54), size=36)
         box(s, INK, 0, 550, 600, 50)
+        self.actions['sound'] = pg.Rect(0, 550, 165, 50)
         self.actions['quit'] = pg.Rect(456, 550, 144, 50)
-        for action, label, x in (('quit', 'QUIT', 544),):
+        for action, label, x in (('sound', 'ON' if self.profile.sound else 'OFF', 76),
+                                  ('quit', 'QUIT', 544)):
             color = YELLOW if self.actions[action].collidepoint(self.mouse) else PAPER
             text(s, label, x, 575, 32, color)
+            if action == 'sound':
+                icon(s, 'sound' if self.profile.sound else 'silent', 30, 575, color)
         stripes(s, 227, 569, 10, SLATE)
 
     def modes(self, game):
@@ -109,6 +114,18 @@ class Screens:
             x = 97 + 135 * i
             s.blit(target.image, target.image.get_rect(center=(x, 500)))
             text(s, f"+{target.points}", x, 557, 36)
+
+    def options(self, game):
+        self.header('OPTIONS')
+        for i, (key, value) in enumerate((('sound', self.profile.sound),
+                                          ('effects', self.profile.effects))):
+            y = 142 + i * 100
+            self.control(key, '', (74, y, 452, 72))
+            text(self.canvas, key.upper(), 102, y + 34, 40, PAPER, 'left')
+            text(self.canvas, 'ON' if value else 'OFF', 494, y + 34, 40,
+                 YELLOW if value else PAPER, 'right')
+        text(self.canvas, 'M  Sound', 300, 480, 32)
+        text(self.canvas, 'ESC  Pause or go back', 300, 517, 32)
 
     def records(self, game):
         self.header('RECORDS')

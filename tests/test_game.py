@@ -180,3 +180,21 @@ class GameTests(CanvasTest):
         self.assertEqual(self.game.tab, 'recent')
         self.click('back')
         self.assertEqual(self.game.page, 'home')
+
+    def test_global_sound_key_saves_the_preference(self):
+        self.assertTrue(self.game.profile.sound)
+        self.press(pg.K_m)
+        self.assertFalse(Profile(self.path).sound)
+        self.press(pg.K_m)
+        self.assertTrue(Profile(self.path).sound)
+
+    def test_options_screen_saves_sound_and_effects(self):
+        self.click('options')
+        self.assertEqual(self.game.page, 'options')
+        self.click('sound')
+        self.click('effects')
+        saved = Profile(self.path)
+        self.assertFalse(saved.sound)
+        self.assertFalse(saved.effects)
+        self.click('back')
+        self.assertEqual(self.game.page, 'home')
