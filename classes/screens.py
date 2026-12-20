@@ -127,6 +127,8 @@ class Screens:
                 for d in range(-2, 3):
                     for sign in (-1, 1):
                         box(s, RED, x + d*2 - 2, 49 + sign*d*2, 4, 4)
+        if normal:
+            box(s, RED, 0, 76, 600 * time // DURATION, 4)
         if game.page == 'playing':
             for target in run.targets:
                 r = target.rect

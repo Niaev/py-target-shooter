@@ -66,3 +66,12 @@ class ScreenTests(CanvasTest):
         self.assertIn('00:59', values)
         self.assertEqual(self.screen.get_at((391, 40)), pg.Color('#e33943'))
         self.assertEqual(self.screen.get_at((455, 40)), pg.Color('#a8b5c5'))
+
+    def test_normal_hud_bar_shrinks_with_the_remaining_time(self):
+        self.game.run.elapsed = 30_000
+        self.draw('playing')
+        self.assertEqual(self.screen.get_at((299, 77)), pg.Color('#e33943'))
+        self.assertEqual(self.screen.get_at((300, 77)), pg.Color('#182336'))
+        self.game.run.mode = 'endless'
+        self.draw('playing')
+        self.assertEqual(self.screen.get_at((0, 77)), pg.Color('#182336'))
