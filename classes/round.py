@@ -74,9 +74,12 @@ class Round:
         if self.outcome:
             return []
         # Check the earliest target first if more than one expires in this frame.
+        # The Normal timer wins a tie with a target.
+        left = DURATION - self.elapsed if self.mode == 'normal' else None
+        step = min(left, dt) if left is not None else dt
         expired = []
         for target in sorted(self.targets, key=lambda t: t.remaining):
-            if target.remaining > dt:
+            if target.remaining > step or target.remaining == left:
                 break
             expired.append(target)
             self.last_center = target.center
@@ -85,7 +88,9 @@ class Round:
             if self.outcome:
                 self.elapsed += target.remaining
                 return expired
-        self.elapsed += dt
+        self.elapsed += step
         for target in self.targets:
-            target.remaining -= dt
+            target.remaining -= step
+        if step == left:
+            self.outcome = 'clear'
         return expired

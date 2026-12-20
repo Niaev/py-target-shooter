@@ -74,3 +74,19 @@ class RoundTests(unittest.TestCase):
         self.assertEqual(run.advance(500), [second])
         self.assertEqual((run.outcome, run.elapsed, run.misses), ('bust', 100, 1))
         self.assertEqual(run.advance(10_000), [])
+
+    def test_timeout_order_including_ties(self):
+        for deadline, result in ((99, 'bust'), (100, 'clear'), (101, 'clear')):
+            run = Round('normal')
+            run.elapsed = DURATION - 100
+            run.targets[0].remaining = deadline
+            run.advance(220)
+            self.assertEqual(run.outcome, result)
+            self.assertEqual(run.elapsed, min(DURATION, DURATION - 100 + deadline))
+
+    def test_normal_clear_keeps_points(self):
+        run = Round('normal')
+        run.targets = [SuperSmallTarget((100, 100))]
+        run.shoot((100, 100))
+        run.advance(DURATION + 500)
+        self.assertEqual((run.outcome, run.elapsed, run.score), ('clear', 60_000, 50))
