@@ -35,3 +35,22 @@ class RoundTests(unittest.TestCase):
         self.assertEqual(run.misses, 1)
         self.assertIs(run.shoot(target.rect.topleft), target)
         self.assertEqual(run.score, 50)
+
+    def test_target_moves_away_from_last_hit(self):
+        run = Round('normal', Random(14))
+        for _ in range(25):
+            shot = run.targets[0]
+            self.assertIs(run.shoot(shot.center), shot)
+            self.assertEqual(len(run.targets), 1)
+            run.refill()
+            remaining, new = run.targets
+            self.assertFalse(new.rect.inflate(110, 110).collidepoint(shot.center))
+            self.assertFalse(remaining.rect.inflate(76, 76).colliderect(new.rect))
+            self.assertEqual(new.lifetime, new.seconds * 1000)
+
+    def test_targets_leave_room_for_the_timer_bar(self):
+        run = Round('normal', Random(18))
+        for _ in range(60):
+            self.assertTrue(all(FIELD.contains(target.rect.inflate(0, 28)) for target in run.targets))
+            run.shoot(run.targets[0].center)
+            run.refill()

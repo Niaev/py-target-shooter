@@ -23,6 +23,7 @@ class Round:
         self.limit = 1
         self.elapsed = self.points = self.hits = self.misses = 0
         self.targets = []
+        self.last_center = None
         self.outcome = None
         self.refill()
 
@@ -35,10 +36,19 @@ class Round:
         while not self.outcome and len(self.targets) < 2:
             kind = self.rng.choices(TYPES, weights=(4, 3, 2, 1))[0]
             target = kind((0, 0))
-            center = (self.rng.randrange(30, 570), self.rng.randrange(110, 570))
-            target.rect.center = target.center = center
-            if any(other.rect.colliderect(target.rect) for other in self.targets):
-                continue
+            # Leave room at the edges for the largest target and its timer bar.
+            bounds = FIELD.inflate(-96, -96)
+            # Keep the new target away from the others and the last target.
+            while True:
+                center = (self.rng.randrange(bounds.left, bounds.right),
+                          self.rng.randrange(bounds.top, bounds.bottom))
+                target.rect.center = center
+                if self.last_center and target.rect.inflate(110, 110).collidepoint(self.last_center):
+                    continue
+                if all(not other.rect.inflate(76, 76).colliderect(target.rect)
+                       for other in self.targets):
+                    break
+            target.center = center
             target.remaining = target.lifetime
             self.targets.append(target)
 
@@ -51,6 +61,7 @@ class Round:
         for target in self.targets:
             if target.rect.collidepoint(pos):
                 self.targets.remove(target)
+                self.last_center = target.center
                 self.points += target.points
                 self.hits += 1
                 return target
