@@ -49,6 +49,9 @@ class Round:
                        for other in self.targets):
                     break
             target.center = center
+            if self.mode == 'endless':
+                speed_step = min(6, self.hits // 10)
+                target.lifetime = target.seconds * (10 - speed_step) * 100
             target.remaining = target.lifetime
             self.targets.append(target)
 

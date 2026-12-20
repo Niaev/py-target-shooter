@@ -113,3 +113,25 @@ class RoundTests(unittest.TestCase):
             self.assertIsNone(run.outcome)
         run.shoot((599, 599))
         self.assertEqual((run.outcome, run.score), ('over', 50))
+
+    def test_endless_only_speeds_up_new_targets(self):
+        run = Round('endless', Random(17))
+        first, second = run.targets
+        run.hits = 9
+        run.shoot(first.center)
+        run.refill()
+        self.assertEqual(second.lifetime, second.seconds * 1000)
+        replacement = run.targets[-1]
+        self.assertEqual(replacement.lifetime, replacement.seconds * 900)
+        self.assertEqual(replacement.remaining, replacement.lifetime)
+
+    def test_spawn_bounds_spacing_and_speed_floor(self):
+        run = Round('endless', Random(88))
+        for count in range(300):
+            run.refill()
+            old, new = run.targets
+            self.assertTrue(FIELD.contains(new.rect.inflate(0, 28)))
+            self.assertFalse(new.rect.colliderect(old.rect))
+            self.assertEqual(new.lifetime, new.seconds * max(4, 10 - count // 10) * 100)
+            run.advance(90)
+            run.shoot(old.center)
